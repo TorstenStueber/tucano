@@ -1,4 +1,5 @@
-// Disable no-unused-vars, broken for spread args
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint no-unused-vars: off */
 import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron';
 
@@ -21,6 +22,10 @@ const electronHandler = {
     once(channel: Channels, func: (...args: unknown[]) => void) {
       ipcRenderer.once(channel, (_event, ...args) => func(...args));
     },
+  },
+
+  invoke: <S, T>(tag: string, args?: S): Promise<T> => {
+    return ipcRenderer.invoke('invoke', tag, args);
   },
 };
 

@@ -1,6 +1,12 @@
 module.exports = {
-  extends: 'erb',
+  extends: [
+    'airbnb',
+    'plugin:promise/recommended',
+    'plugin:prettier/recommended',
+    'plugin:@typescript-eslint/recommended-type-checked',
+  ],
   plugins: ['@typescript-eslint'],
+  ignorePatterns: ['*.ejs', '.eslintrc.js'],
   rules: {
     // A temporary hack related to IDE not resolving correct package.json
     'import/no-extraneous-dependencies': 'off',
@@ -13,10 +19,22 @@ module.exports = {
     '@typescript-eslint/no-shadow': 'error',
     'no-unused-vars': 'off',
     '@typescript-eslint/no-unused-vars': 'error',
+    'no-console': 'off',
+    'no-restricted-syntax': 'off',
+    'default-case': 'off',
+    '@typescript-eslint/switch-exhaustiveness-check': 'error',
+    'consistent-return': 'off',
+    '@typescript-eslint/consistent-return': 'error',
+    '@typescript-eslint/strict-boolean-expressions': 'error',
+    '@typescript-eslint/explicit-function-return-type': 'off',
+    'no-param-reassign': ['error', { props: false }],
+    'no-await-in-loop': 'off',
   },
   parserOptions: {
     ecmaVersion: 2022,
     sourceType: 'module',
+    tsconfigRootDir: __dirname,
+    project: true,
   },
   settings: {
     'import/resolver': {

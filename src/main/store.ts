@@ -1,0 +1,91 @@
+import Store from 'electron-store';
+import { CurrentUnit, Progress } from '../shared/unit';
+
+const store = new Store({ name: 'store' });
+
+interface UndoPoint {
+  currentUnit: CurrentUnit | undefined;
+  progress: Progress | undefined;
+  currentAnswers: string[] | undefined;
+}
+
+export function getCurrentUnit(): CurrentUnit | undefined {
+  return store.get('currentUnit') as CurrentUnit | undefined;
+}
+
+export function getProgress(): Progress | undefined {
+  return store.get('progress') as Progress | undefined;
+}
+
+export function getCurrentAnswers(): string[] | undefined {
+  return store.get('currentAnswers') as string[] | undefined;
+}
+
+export function getUndoPoint(): UndoPoint | undefined {
+  return store.get('undoPoint') as UndoPoint | undefined;
+}
+
+export function storeCurrentUnit(unit: CurrentUnit | undefined) {
+  if (unit === undefined) {
+    store.delete('currentUnit');
+  } else {
+    store.set('currentUnit', unit);
+  }
+}
+
+export function storeProgress(progress: Progress | undefined) {
+  if (progress === undefined) {
+    store.delete('progress');
+  } else {
+    store.set('progress', progress);
+  }
+}
+
+export function storeCurrentAnswers(answers: string[] | undefined) {
+  if (answers === undefined) {
+    store.delete('currentAnswers');
+  } else {
+    store.set('currentAnswers', answers);
+  }
+}
+
+export function storeUndoPoint() {
+  store.set('undoPoint', {
+    currentUnit: getCurrentUnit(),
+    progress: getProgress(),
+    currentAnswers: getCurrentAnswers(),
+  });
+}
+
+export function removeUndoPoint() {
+  store.delete('undoPoint');
+}
+
+export function undo() {
+  const undoPoint = store.get('undoPoint') as UndoPoint | undefined;
+  if (undoPoint === undefined) {
+    return;
+  }
+
+  storeCurrentUnit(undoPoint.currentUnit);
+  storeProgress(undoPoint.progress);
+  storeCurrentAnswers(undoPoint.currentAnswers);
+  store.delete('undoPoint');
+}
+
+export function resetAllStorage() {
+  storeCurrentUnit(undefined);
+  storeProgress(undefined);
+  storeCurrentAnswers(undefined);
+}
+
+export function loadAllStorage() {
+  return {
+    currentUnit: getCurrentUnit(),
+    progress: getProgress(),
+    currentAnswers: getCurrentAnswers(),
+    undoPoint: getUndoPoint(),
+  };
+}
+
+// resetAllStorage();
