@@ -1,7 +1,6 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
+import wordListJson from './wordList.json';
 import { Lemma, WordVariant } from '../../shared/dictionary/lemma';
 
 import {
@@ -450,9 +449,9 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
   };
 };
 
+// eslint-disable-next-line @typescript-eslint/require-await
 async function initializeWordList() {
-  const json = await readFile(join(__dirname, 'wordlist.json'), 'utf-8');
-  const wordList: unknown = JSON.parse(json);
+  const wordList: unknown = wordListJson;
 
   try {
     const validatedWordList = validateArray(validateLemma)(

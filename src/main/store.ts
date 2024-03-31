@@ -1,5 +1,5 @@
 import Store from 'electron-store';
-import { CurrentUnit, Progress } from '../shared/unit';
+import { CurrentUnit, DailyRanking, Progress } from '../shared/unit';
 
 const store = new Store({ name: 'store' });
 
@@ -7,6 +7,7 @@ interface UndoPoint {
   currentUnit: CurrentUnit | undefined;
   progress: Progress | undefined;
   currentAnswers: string[] | undefined;
+  dailyRanking: DailyRanking | undefined;
 }
 
 export function getCurrentUnit(): CurrentUnit | undefined {
@@ -19,6 +20,10 @@ export function getProgress(): Progress | undefined {
 
 export function getCurrentAnswers(): string[] | undefined {
   return store.get('currentAnswers') as string[] | undefined;
+}
+
+export function getDailyRanking(): DailyRanking | undefined {
+  return store.get('dailyRanking') as DailyRanking | undefined;
 }
 
 export function getUndoPoint(): UndoPoint | undefined {
@@ -49,11 +54,20 @@ export function storeCurrentAnswers(answers: string[] | undefined) {
   }
 }
 
+export function storeDailyRanking(dailyRanking: DailyRanking | undefined) {
+  if (dailyRanking === undefined) {
+    store.delete('dailyRanking');
+  } else {
+    store.set('dailyRanking', dailyRanking);
+  }
+}
+
 export function storeUndoPoint() {
   store.set('undoPoint', {
     currentUnit: getCurrentUnit(),
     progress: getProgress(),
     currentAnswers: getCurrentAnswers(),
+    dailyRanking: getDailyRanking(),
   });
 }
 
@@ -70,6 +84,7 @@ export function undo() {
   storeCurrentUnit(undoPoint.currentUnit);
   storeProgress(undoPoint.progress);
   storeCurrentAnswers(undoPoint.currentAnswers);
+  storeDailyRanking(undoPoint.dailyRanking);
   store.delete('undoPoint');
 }
 
@@ -84,7 +99,7 @@ export function loadAllStorage() {
     currentUnit: getCurrentUnit(),
     progress: getProgress(),
     currentAnswers: getCurrentAnswers(),
-    undoPoint: getUndoPoint(),
+    dailyRanking: getDailyRanking(),
   };
 }
 

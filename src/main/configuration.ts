@@ -35,3 +35,17 @@ const DEFAULT_SETTING: IncludedVerbFormsInTraining = {
 export function getVerbConfiguration(): IncludedVerbFormsInTraining {
   return DEFAULT_SETTING;
 }
+
+export interface AlgorithmConfiguration {
+  firstLevelPeriodInDays: number;
+  growthBase: number;
+}
+
+const DEFAULT_ALGORITHM_CONFIGURATION: AlgorithmConfiguration = {
+  firstLevelPeriodInDays: 0.6,
+  growthBase: 1.7,
+};
+
+export function getAlgorithmConfiguration(): AlgorithmConfiguration {
+  return DEFAULT_ALGORITHM_CONFIGURATION;
+}

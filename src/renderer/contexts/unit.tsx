@@ -31,6 +31,7 @@ const useUnit = () => {
     (async () => {
       const unit = await makeIpcCall('startUnit', noOfWords);
       setCurrentUnit(unit);
+      setPreviousAnswerWasCorrect(undefined);
     })().catch(console.error);
   }, []);
 
@@ -38,6 +39,7 @@ const useUnit = () => {
     (async () => {
       await makeIpcCall('cancelUnit');
       setCurrentUnit(undefined);
+      setPreviousAnswerWasCorrect(undefined);
     })().catch(console.error);
   }, []);
 

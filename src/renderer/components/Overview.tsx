@@ -1,11 +1,12 @@
 import { useUnitContext } from '../contexts/unit';
+import DailyRankingGraphics from './DailyRankingGraphics';
 import Statistics from './Statistics';
 
 export default function Overview() {
   const { startUnit } = useUnitContext();
 
   return (
-    <>
+    <div className="pb-5">
       <div className="flex justify-around items-center">
         <button
           type="button"
@@ -13,7 +14,7 @@ export default function Overview() {
           onClick={() => startUnit(10)}
         >
           Start quick unit <br />
-          (10)
+          (10 words)
         </button>
 
         <button
@@ -23,7 +24,7 @@ export default function Overview() {
         >
           Start medium unit
           <br />
-          (20)
+          (20 words)
         </button>
 
         <button
@@ -32,10 +33,16 @@ export default function Overview() {
           onClick={() => startUnit(50)}
         >
           Start large unit <br />
-          (50)
+          (50 words)
         </button>
       </div>
-      <Statistics />
-    </>
+      <div className="flex mt-6">
+        <Statistics />
+        <DailyRankingGraphics />
+      </div>
+      <div className="absolute bottom-2 right-3 text-white opacity-80 font-bold">
+        Developed by T. Stüber
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useUnitContext } from '../contexts/unit';
 
 export default function WordQuestion() {
@@ -14,6 +14,7 @@ export default function WordQuestion() {
   } = useUnitContext();
 
   const [input, setInput] = useState<string>('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const currentWord = currentUnit?.remainingWords[0];
 
@@ -79,7 +80,7 @@ export default function WordQuestion() {
 
           switch (question) {
             case 'maleSingular':
-              return `male plural form${addendum}`;
+              return `male singular form${addendum}`;
             case 'femaleSingular':
               return `female singular form${addendum}`;
             case 'malePlural':
@@ -203,14 +204,14 @@ export default function WordQuestion() {
 
   return (
     <div className="flex flex-col items-center justify-start pt-10">
-      <div className="bg-opacity-80 rounded-md bg-slate-300 w-1/2 p-5 mb-4 text-center">
+      <div className="bg-opacity-80 rounded-md bg-slate-300 w-3/4 p-5 mb-4 text-center">
         {currentUnit.unit.length -
           currentUnit.remainingWords.length +
           (currentWord !== undefined ? 1 : 0)}
-        /{currentUnit.unit.length}
+        /{currentUnit.unit.length} words
       </div>
 
-      <div className="bg-opacity-80 rounded-md bg-slate-300 w-1/2 p-5 mb-10 ">
+      <div className="bg-opacity-80 rounded-md bg-slate-300 w-3/4 p-5 mb-10 ">
         {currentWord ? (
           <>
             <div className="flex justify-between items-start">
@@ -223,11 +224,18 @@ export default function WordQuestion() {
                     <div className="text-xl font-bold">
                       {currentWord.word[currentWord.sourceTranslation].map(
                         (translation) => (
-                          <div>{translation}</div>
+                          <div key={translation}>{translation}</div>
                         ),
                       )}
                     </div>
-                    <div className="mb-5 italic">{wordType}</div>
+                    <div className="mt-1 mb-5 italic">
+                      {wordType}
+                      {currentWord.word.usage !== undefined && (
+                        <div className="mt-1 italic">
+                          Usage: {currentWord.word.usage}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -248,9 +256,11 @@ export default function WordQuestion() {
                   )
                 </div>
                 <input
+                  spellCheck="false"
                   className="w-full text-xl p-2 focus-visible:outline-black"
                   onChange={(event) => setInput(event.target.value)}
                   value={input}
+                  ref={inputRef}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') {
                       submitAnswer(input.trim());
@@ -278,7 +288,7 @@ export default function WordQuestion() {
       {previousAnswerWasCorrect !== undefined &&
         correctPreviousAnswer !== undefined &&
         previousGivenAnswer !== undefined && (
-          <div className="bg-opacity-80 rounded-md bg-slate-300 w-1/2 p-5">
+          <div className="bg-opacity-80 rounded-md bg-slate-300 w-3/4 p-5">
             <div
               className={`text-lg font-bold ${
                 previousAnswerWasCorrect ? 'text-green-700' : 'text-red-700'
@@ -305,7 +315,10 @@ export default function WordQuestion() {
                 previousAnswerWasCorrect ? 'opacity-40' : ''
               }`}
               disabled={previousAnswerWasCorrect}
-              onClick={() => undoAnswer()}
+              onClick={() => {
+                undoAnswer();
+                inputRef.current?.focus();
+              }}
             >
               Undo answer
             </button>

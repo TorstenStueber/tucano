@@ -29,6 +29,8 @@ module.exports = {
     '@typescript-eslint/explicit-function-return-type': 'off',
     'no-param-reassign': ['error', { props: false }],
     'no-await-in-loop': 'off',
+    'import/prefer-default-export': 'off',
+    'no-nested-ternary': 'off',
   },
   parserOptions: {
     ecmaVersion: 2022,

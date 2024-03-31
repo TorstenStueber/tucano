@@ -8,7 +8,9 @@ import {
 import { VerbParticipioQuestionTypes } from '../shared/questions';
 import {
   InnerWordProgress,
+  Progress,
   ProgressMeasure,
+  Ranking,
   Statistics,
   UnitItem,
   WordProgress,
@@ -399,7 +401,7 @@ export function isAnswerCorrect(
                     expectedWordVariant = word.declination.malePlural;
                     break;
                   case 'female':
-                    expectedArticle = 'aa';
+                    expectedArticle = 'as';
                     expectedWordVariant = word.declination.femalePlural;
                     break;
                 }
@@ -540,7 +542,7 @@ export function isAnswerCorrect(
       break;
   }
 
-  throw new Error('Unreachable 2' + word.type);
+  throw new Error('Unreachable');
 }
 
 export function updateProgress(
@@ -558,12 +560,15 @@ export function updateProgress(
 
     let newCurrent;
     if (correct) {
-      const increment = progressLevel.current < progressLevel.best - 2 ? 2 : 1;
+      const increment = progressLevel.current < progressLevel.best - 3 ? 2 : 1;
       newCurrent = progressLevel.current + increment;
     } else {
       newCurrent = 1;
     }
-    return { current: newCurrent, best: progressLevel.best };
+    return {
+      current: newCurrent,
+      best: Math.max(newCurrent, progressLevel.best),
+    };
   };
 
   const cloneProgressMeasure = (value: ProgressMeasure) => ({ ...value });
@@ -785,14 +790,10 @@ export function updateProgress(
   return newInnerProgress;
 }
 
-export async function getStatistics(): Promise<Statistics> {
-  const progress = getProgress() ?? {};
-  const now = Date.now();
-  const wordList = await getWordList();
-  let readyForUnit = 0;
-
+export function determinRanking(progress: Progress): Ranking {
   const ranks: Record<number, number> = {};
-  Object.values(progress).forEach((value) => {
+  const progressValues = Object.values(progress);
+  for (const value of progressValues) {
     const rank = value.level;
 
     if (ranks[rank] === undefined) {
@@ -800,16 +801,42 @@ export async function getStatistics(): Promise<Statistics> {
     } else {
       ranks[rank] += 1;
     }
+  }
 
-    if (value.presentNextTime <= now) readyForUnit += 1;
+  const rankArray: Ranking = Object.entries(ranks).map(([rank, count]) => [
+    Number(rank),
+    count,
+  ]);
+  rankArray.sort((a, b) => a[0] - b[0]);
+
+  return rankArray;
+}
+
+export async function getStatistics(): Promise<Statistics> {
+  const progress = getProgress() ?? {};
+  const now = Date.now();
+  const wordList = await getWordList();
+  let readyForUnit = 0;
+  let minimumTimeNextGetsReady = Number.POSITIVE_INFINITY;
+
+  Object.values(progress).forEach((value) => {
+    if (value.presentNextTime <= now) {
+      readyForUnit += 1;
+    } else {
+      minimumTimeNextGetsReady = Math.min(
+        minimumTimeNextGetsReady,
+        value.presentNextTime,
+      );
+    }
   });
 
-  const rankArray = Object.entries(ranks);
-  rankArray.sort((a, b) => Number(a[0]) - Number(b[0]));
-
   return {
-    ranks: rankArray,
+    ranks: determinRanking(progress),
     readyForUnit,
     totalNumberOfWords: wordList.length,
+    pointInTimeNextGetsReady:
+      minimumTimeNextGetsReady < Number.POSITIVE_INFINITY
+        ? minimumTimeNextGetsReady
+        : undefined,
   };
 }

@@ -40,7 +40,7 @@ function chooseCategories<S>(
       if (level === undefined) return false;
 
       const select =
-        Math.random() + selected / 5 < 1.7 ** (minimumLevel - level.current);
+        Math.random() + selected / 4 < 1.7 ** (minimumLevel - level.current);
       if (select) selected += 1;
       return select;
     })
@@ -76,9 +76,8 @@ function determineQuestions(wordProgress: WordProgress): WordQuestions {
     case 'verb':
       {
         const verbConfiguration = getVerbConfiguration();
-        const categories: [VerbQuestionTypes, ProgressMeasure | undefined][] = [
-          ['infinitivo', innerProgress.conjugation.infinitivo],
-        ];
+        const categories: [VerbQuestionTypes, ProgressMeasure | undefined][] =
+          [];
 
         if (verbConfiguration.gerundio) {
           categories.push(['gerundio', innerProgress.conjugation.gerundio]);
@@ -145,7 +144,7 @@ function determineQuestions(wordProgress: WordProgress): WordQuestions {
 
         return {
           type: 'verbQuestion',
-          questions: chooseCategories(level, categories),
+          questions: ['infinitivo', ...chooseCategories(level, categories)],
         };
       }
       break;

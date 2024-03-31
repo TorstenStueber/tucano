@@ -35560,6 +35560,7 @@
     "word": "colocar",
     "wordId": "624b8322412999e3",
     "type": "verb",
+    "usage": "the longer one of the possible words",
     "conjugation": {
       "conjugationForm": "standard",
       "infinitivo": "colocar",
@@ -79592,7 +79593,8 @@
       "malePlural": "ex-presidentes"
     },
     "german": [
-      "der Ex-Präsident"
+      "ehemaliger Präsident",
+      "der/die Ex-Präsident/Ex-Präsidentin"
     ],
     "english": [
       "ex-president"
@@ -85925,6 +85927,7 @@
     "word": "fim",
     "wordId": "1700940f93e7f339",
     "type": "noun",
+    "usage": "the shorter one of the two possible words",
     "declination": {
       "gender": "male",
       "number": "both",
@@ -85967,6 +85970,7 @@
     "word": "final",
     "wordId": "90d630287504f906",
     "type": "noun",
+    "usage": "last instance of a game or telenovela",
     "declination": {
       "gender": "female",
       "number": "both",
@@ -85986,6 +85990,7 @@
     "word": "final",
     "wordId": "a3de1b80f80c206f",
     "type": "noun",
+    "usage": "the longer one of the two possible words",
     "declination": {
       "gender": "male",
       "number": "both",
@@ -89686,7 +89691,8 @@
     "type": "adverb",
     "german": [
       "grundlegend",
-      "fundamental"
+      "grundsätzlich",
+      "im Wesentlichen"
     ],
     "english": [
       "fundamentally",
@@ -106838,9 +106844,10 @@
     "wordId": "2062a7ccf1c368c6",
     "type": "adverb",
     "german": [
-      "ausgedehnt",
-      "umfangreich",
-      "weitreichend"
+      "lang",
+      "reichlich",
+      "umfassend",
+      "vollständig"
     ],
     "english": [
       "widely",
@@ -108176,6 +108183,7 @@
     "word": "levar",
     "wordId": "72b1dd6c50fed880",
     "type": "verb",
+    "usage": "take there",
     "conjugation": {
       "conjugationForm": "standard",
       "infinitivo": "levar",
@@ -142872,6 +142880,7 @@
     "word": "pôr",
     "wordId": "4204185a2bc777d8",
     "type": "verb",
+    "usage": "the shorter one of the possible words",
     "conjugation": {
       "conjugationForm": "standard",
       "infinitivo": "pôr",
@@ -173074,6 +173083,7 @@
     "word": "trazer",
     "wordId": "80c5ebfbe037154b",
     "type": "verb",
+    "usage": "bring here",
     "conjugation": {
       "conjugationForm": "standard",
       "infinitivo": "trazer",

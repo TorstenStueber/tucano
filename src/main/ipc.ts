@@ -6,12 +6,14 @@ import { ipcMain } from 'electron';
 import {
   getCurrentAnswers,
   getCurrentUnit,
+  getDailyRanking,
   loadAllStorage,
   resetAllStorage,
 } from './store';
 import { cancelUnit, startUnit } from './unit';
 import submitAnswer, { undoAnswer } from './answers';
 import { getStatistics } from './progress';
+import { openDevTools } from './mainWindow';
 
 export default function setupIpc() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,6 +45,12 @@ export default function setupIpc() {
 
       case 'loadAllStorage':
         return loadAllStorage();
+
+      case 'loadDailyRanking':
+        return getDailyRanking();
+
+      case 'openDevTools':
+        return openDevTools();
 
       default:
         return undefined;

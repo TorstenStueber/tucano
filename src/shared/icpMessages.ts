@@ -1,4 +1,10 @@
-import { AnswerResult, CurrentUnit, Progress, Statistics } from './unit';
+import {
+  AnswerResult,
+  CurrentUnit,
+  DailyRanking,
+  Progress,
+  Statistics,
+} from './unit';
 
 export type IpcMessages = {
   getCurrentUnit: {
@@ -48,6 +54,17 @@ export type IpcMessages = {
       currentUnit: CurrentUnit | undefined;
       progress: Progress | undefined;
       currentAnswers: string[] | undefined;
+      dailyRanking: DailyRanking | undefined;
     };
+  };
+
+  loadDailyRanking: {
+    input: [];
+    output: DailyRanking | undefined;
+  };
+
+  openDevTools: {
+    input: [];
+    output: undefined;
   };
 };

@@ -1,11 +1,20 @@
+import { extractDateString } from '../shared/date';
 import { AnswerResult, CurrentUnit, WordProgress } from '../shared/unit';
-import { getLowestLevel, isAnswerCorrect, updateProgress } from './progress';
+import { getAlgorithmConfiguration } from './configuration';
+import {
+  determinRanking,
+  getLowestLevel,
+  isAnswerCorrect,
+  updateProgress,
+} from './progress';
 import {
   getCurrentAnswers,
   getCurrentUnit,
+  getDailyRanking,
   getProgress,
   storeCurrentAnswers,
   storeCurrentUnit,
+  storeDailyRanking,
   storeProgress,
   storeUndoPoint,
   undo,
@@ -30,7 +39,14 @@ export default function submitAnswer(answer: string): AnswerResult {
   currentAnswers = [...currentAnswers, answer];
   storeCurrentAnswers(currentAnswers);
 
-  if (currentAnswers.length < (currentWord.questions.questions?.length ?? 1)) {
+  // if the first answer is wrong, then it would be too easy to answer
+  // the other questions as the lemma will already be revealed at this point
+  const isFirstAnswerAndWrong =
+    currentAnswers.length === 1 && !answerIsCorrect.isCorrect;
+  const isNotYetLastQuestion =
+    currentAnswers.length < (currentWord.questions.questions?.length ?? 1);
+
+  if (isNotYetLastQuestion && !isFirstAnswerAndWrong) {
     return {
       newCurrentUnit: currentUnit,
       newCurrentAnswers: currentAnswers,
@@ -42,7 +58,9 @@ export default function submitAnswer(answer: string): AnswerResult {
   const newInnerProgress = updateProgress(currentWord, currentAnswers);
   const newLevel = getLowestLevel(newInnerProgress);
 
-  const maxDelayDays = 2 ** (newLevel - 1);
+  const { firstLevelPeriodInDays, growthBase } = getAlgorithmConfiguration();
+
+  const maxDelayDays = firstLevelPeriodInDays * growthBase ** (newLevel - 1);
   const maxDelayMs = maxDelayDays * 1000 * 3600 * 24;
   const minDelayMs = 0.7 * maxDelayMs;
   const delay = Math.round(
@@ -58,6 +76,12 @@ export default function submitAnswer(answer: string): AnswerResult {
   const progress = getProgress() ?? {};
   progress[currentWord.word.wordId] = newProgress;
   storeProgress(progress);
+
+  const dailyRankings = getDailyRanking() ?? {};
+  const ranking = determinRanking(progress);
+  const dateString = extractDateString(new Date(), 'local');
+  dailyRankings[dateString] = ranking;
+  storeDailyRanking(dailyRankings);
 
   const newCurrentUnit = {
     ...currentUnit,

@@ -39,8 +39,12 @@ export interface AnswerResult {
   givenAnswer: string;
 }
 
+export type Ranking = [number, number][];
+export type DailyRanking = Record<string, Ranking>;
+
 export interface Statistics {
-  ranks: [string, number][];
+  ranks: Ranking;
   readyForUnit: number;
   totalNumberOfWords: number;
+  pointInTimeNextGetsReady: number | undefined;
 }
