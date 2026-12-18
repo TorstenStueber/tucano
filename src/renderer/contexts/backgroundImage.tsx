@@ -14,6 +14,13 @@ import bg10 from '../../../assets/bg10.jpg';
 import bg11 from '../../../assets/bg11.jpg';
 import bg12 from '../../../assets/bg12.jpg';
 import bg13 from '../../../assets/bg13.jpg';
+import bg14 from '../../../assets/bg14.jpg';
+import bg15 from '../../../assets/bg15.jpg';
+import bg16 from '../../../assets/bg16.jpg';
+import bg17 from '../../../assets/bg17.jpg';
+import bg18 from '../../../assets/bg18.jpg';
+import bg19 from '../../../assets/bg19.jpg';
+import bg20 from '../../../assets/bg20.jpg';
 
 const backgroundImages = [
   bg1,
@@ -29,6 +36,13 @@ const backgroundImages = [
   bg11,
   bg12,
   bg13,
+  bg14,
+  bg15,
+  bg16,
+  bg17,
+  bg18,
+  bg19,
+  bg20,
 ];
 
 const useBackgroundImage = () => {

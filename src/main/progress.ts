@@ -21,9 +21,51 @@ import {
 } from './configuration';
 
 import { getProgress } from './store';
-import getWordList from './wordlist';
+import { getWordList } from './wordlist';
 
-const INITIAL_PROGRESS_MEASURE: ProgressMeasure = { current: 1, best: 1 };
+const INITIAL_PROGRESS_MEASURE: ProgressMeasure = {
+  current: 1,
+  best: 1,
+  history: '',
+  wrongAnswers: [],
+};
+
+const MALE_ARTICLES = new Set(['o', 'os']);
+const FEMALE_ARTICLES = new Set(['a', 'as']);
+
+type AnswerHistorySymbol = '+' | '-' | 'g';
+
+function getFirstWord(value: string): string {
+  return value.trim().split(/\s+/)[0].toLowerCase();
+}
+
+function getIncorrectAnswerSymbol(
+  word: Lemma,
+  correctAnswers: WordVariant,
+  answer: string,
+): AnswerHistorySymbol {
+  if (word.type !== 'noun') return '-';
+
+  const expectedAnswer = Array.isArray(correctAnswers)
+    ? correctAnswers[0] ?? ''
+    : correctAnswers;
+  const expectedArticle = getFirstWord(expectedAnswer);
+  const enteredArticle = getFirstWord(answer);
+
+  const expectedIsMale = MALE_ARTICLES.has(expectedArticle);
+  const expectedIsFemale = FEMALE_ARTICLES.has(expectedArticle);
+  const enteredIsMale = MALE_ARTICLES.has(enteredArticle);
+  const enteredIsFemale = FEMALE_ARTICLES.has(enteredArticle);
+
+  if (
+    (expectedIsMale && enteredIsFemale) ||
+    (expectedIsFemale && enteredIsMale)
+  ) {
+    return 'g';
+  }
+
+  return '-';
+}
 
 export function makeInitialProgress(word: Lemma): WordProgress {
   let innerProgress: InnerWordProgress;
@@ -138,11 +180,11 @@ export function makeInitialProgress(word: Lemma): WordProgress {
     case 'adverb':
     case 'interjection':
     case 'simplePronoun':
+    case 'invariantDeterminer':
     case 'numeral':
       innerProgress = { type: word.type, standard: INITIAL_PROGRESS_MEASURE };
       break;
 
-    case 'article':
     case 'adjective':
     case 'fullPronoun':
     case 'determiner':
@@ -156,6 +198,7 @@ export function makeInitialProgress(word: Lemma): WordProgress {
       break;
 
     case 'pluralPronoun':
+    case 'pluralDeterminer':
       innerProgress = {
         type: word.type,
         malePlural: INITIAL_PROGRESS_MEASURE,
@@ -293,10 +336,10 @@ export function getLowestLevel(innerProgress: InnerWordProgress): number {
     case 'adverb':
     case 'interjection':
     case 'simplePronoun':
+    case 'invariantDeterminer':
     case 'numeral':
       return innerProgress.standard.current;
 
-    case 'article':
     case 'adjective':
     case 'fullPronoun':
     case 'determiner':
@@ -308,6 +351,7 @@ export function getLowestLevel(innerProgress: InnerWordProgress): number {
       );
 
     case 'pluralPronoun':
+    case 'pluralDeterminer':
       return Math.min(
         innerProgress.malePlural.current,
         innerProgress.femalePlural.current,
@@ -501,11 +545,11 @@ export function isAnswerCorrect(
     case 'adverb':
     case 'interjection':
     case 'simplePronoun':
+    case 'invariantDeterminer':
     case 'numeral':
       if (questions.type !== 'simpleQuestion') throw new Error();
       return occurs(word.word);
 
-    case 'article':
     case 'adjective':
     case 'fullPronoun':
     case 'determiner':
@@ -526,6 +570,7 @@ export function isAnswerCorrect(
       break;
 
     case 'pluralPronoun':
+    case 'pluralDeterminer':
       if (questions.type !== 'declinationQuestion') throw new Error();
       {
         const question = questions.questions[questionIndex];
@@ -554,10 +599,12 @@ export function updateProgress(
 
   const update = (
     progressLevel: ProgressMeasure | undefined,
-    correct: boolean,
+    result: AnswerHistorySymbol,
+    answer: string,
   ): ProgressMeasure => {
     if (progressLevel === undefined) throw new Error();
 
+    const correct = result === '+';
     let newCurrent;
     if (correct) {
       const increment = progressLevel.current < progressLevel.best - 3 ? 2 : 1;
@@ -565,9 +612,23 @@ export function updateProgress(
     } else {
       newCurrent = 1;
     }
+    const noOfCorrect = progressLevel.noOfAnswers?.correct ?? 0;
+    const noOfWrong = progressLevel.noOfAnswers?.wrong ?? 0;
+    const correctIncrement = correct ? 1 : 0;
+    const wrongIncrement = correct ? 0 : 1;
+
     return {
       current: newCurrent,
       best: Math.max(newCurrent, progressLevel.best),
+      history: `${progressLevel.history ?? ''}${result}`,
+      noOfAnswers: {
+        correct: noOfCorrect + correctIncrement,
+        wrong: noOfWrong + wrongIncrement,
+      },
+      wrongAnswers:
+        result === '+'
+          ? [...(progressLevel.wrongAnswers ?? [])]
+          : [...(progressLevel.wrongAnswers ?? []), answer],
     };
   };
 
@@ -576,6 +637,18 @@ export function updateProgress(
     innerProgress,
     cloneProgressMeasure,
   );
+
+  const evaluateAnswer = (questionIndex: number, answer: string) => {
+    const { isCorrect, correctAnswers } = isAnswerCorrect(
+      currentWord,
+      questionIndex,
+      answer,
+    );
+
+    return isCorrect
+      ? ('+' as AnswerHistorySymbol)
+      : getIncorrectAnswerSymbol(word, correctAnswers, answer);
+  };
 
   switch (word.type) {
     case 'noun':
@@ -586,14 +659,15 @@ export function updateProgress(
 
           answers.forEach((answer, index) => {
             const question = questions.questions[index];
-            const { isCorrect } = isAnswerCorrect(currentWord, index, answer);
+            const result = evaluateAnswer(index, answer);
 
             const currentProgressMeasure =
               newInnerProgress.declination[question];
             if (currentProgressMeasure === undefined) throw new Error();
             newInnerProgress.declination[question] = update(
               currentProgressMeasure,
-              isCorrect,
+              result,
+              answer,
             );
           });
           break;
@@ -604,7 +678,7 @@ export function updateProgress(
 
           answers.forEach((answer, index) => {
             const question = questions.questions[index];
-            const { isCorrect } = isAnswerCorrect(currentWord, index, answer);
+            const result = evaluateAnswer(index, answer);
 
             const updateField = (
               field:
@@ -615,7 +689,8 @@ export function updateProgress(
             ) => {
               newInnerProgress.declination[field] = update(
                 newInnerProgress.declination[field],
-                isCorrect,
+                result,
+                answer,
               );
             };
 
@@ -656,14 +731,14 @@ export function updateProgress(
 
       answers.forEach((answer, index) => {
         const question = questions.questions[index];
-        const { isCorrect } = isAnswerCorrect(currentWord, index, answer);
+        const result = evaluateAnswer(index, answer);
 
         const updateParticiple = (
           participle: ConjugationParticiple<ProgressMeasure> | undefined,
           subType: VerbParticipioQuestionTypes,
         ) => {
           if (participle === undefined) throw new Error();
-          participle[subType] = update(participle[subType], isCorrect);
+          participle[subType] = update(participle[subType], result, answer);
         };
 
         const updateTime = (
@@ -671,7 +746,7 @@ export function updateProgress(
           subType: 'eu' | 'ele' | 'nós' | 'eles',
         ) => {
           if (time === undefined) throw new Error();
-          time[subType] = update(time[subType], isCorrect);
+          time[subType] = update(time[subType], result, answer);
         };
 
         const updateImperative = (
@@ -679,7 +754,7 @@ export function updateProgress(
           subType: 'ele' | 'nós' | 'eles',
         ) => {
           if (imperative === undefined) throw new Error();
-          imperative[subType] = update(imperative[subType], isCorrect);
+          imperative[subType] = update(imperative[subType], result, answer);
         };
 
         if (typeof question === 'string') {
@@ -687,14 +762,16 @@ export function updateProgress(
             case 'infinitivo':
               newInnerProgress.conjugation.infinitivo = update(
                 newInnerProgress.conjugation.infinitivo,
-                isCorrect,
+                result,
+                answer,
               );
               break;
 
             case 'gerundio':
               newInnerProgress.conjugation.gerundio = update(
                 newInnerProgress.conjugation.gerundio,
-                isCorrect,
+                result,
+                answer,
               );
               break;
           }
@@ -740,19 +817,20 @@ export function updateProgress(
     case 'adverb':
     case 'interjection':
     case 'simplePronoun':
+    case 'invariantDeterminer':
     case 'numeral':
       if (newInnerProgress.type !== word.type) throw new Error();
       if (questions.type !== 'simpleQuestion') throw new Error();
       answers.forEach((answer, index) => {
-        const { isCorrect } = isAnswerCorrect(currentWord, index, answer);
+        const result = evaluateAnswer(index, answer);
         newInnerProgress.standard = update(
           newInnerProgress.standard,
-          isCorrect,
+          result,
+          answer,
         );
       });
       break;
 
-    case 'article':
     case 'adjective':
     case 'fullPronoun':
     case 'determiner':
@@ -760,28 +838,31 @@ export function updateProgress(
       if (questions.type !== 'declinationQuestion') throw new Error();
       answers.forEach((answer, index) => {
         const question = questions.questions[index];
-        const { isCorrect } = isAnswerCorrect(currentWord, index, answer);
+        const result = evaluateAnswer(index, answer);
 
         newInnerProgress[question] = update(
           newInnerProgress[question],
-          isCorrect,
+          result,
+          answer,
         );
       });
       break;
 
     case 'pluralPronoun':
+    case 'pluralDeterminer':
       if (newInnerProgress.type !== word.type) throw new Error();
       if (questions.type !== 'declinationQuestion') throw new Error();
       answers.forEach((answer, index) => {
         const question = questions.questions[index];
-        const { isCorrect } = isAnswerCorrect(currentWord, index, answer);
+        const result = evaluateAnswer(index, answer);
 
         if (question === 'maleSingular' || question === 'femaleSingular')
           throw new Error();
 
         newInnerProgress[question] = update(
           newInnerProgress[question],
-          isCorrect,
+          result,
+          answer,
         );
       });
       break;

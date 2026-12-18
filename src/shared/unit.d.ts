@@ -5,6 +5,9 @@ import { WordQuestions } from './questions';
 export interface ProgressMeasure {
   current: number;
   best: number;
+  noOfAnswers?: { correct: number; wrong: number };
+  history?: string;
+  wrongAnswers?: string[];
 }
 
 export type InnerWordProgress = WordStructure<ProgressMeasure>;
@@ -26,10 +29,27 @@ export interface UnitItem {
 
 export type Unit = UnitItem[];
 
-export type CurrentUnit = {
-  unit: Unit;
+export interface UnitStatistics {
+  up: Record<string, number>;
+  down: Record<string, number>;
+  new: number;
+}
+
+export type CurrentUnitPhase = 'learning' | 'review' | 'complete';
+
+export interface WrongForm {
+  wordId: WordId;
+  questions: WordQuestions;
+}
+
+export interface CurrentUnit {
+  noOfWords: number;
   remainingWords: Unit;
-};
+  statistics: UnitStatistics;
+  phase: CurrentUnitPhase;
+  wrongForms: WrongForm[];
+  reviewWord?: UnitItem;
+}
 
 export interface AnswerResult {
   isCorrect: boolean;

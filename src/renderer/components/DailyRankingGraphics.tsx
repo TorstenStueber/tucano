@@ -118,9 +118,7 @@ export default function DailyRankingGraphics() {
                 height={height + 9}
                 fill="white"
               />
-              {coordinates.map((pointSequence, index) => {
-                const level = index + 1;
-
+              {coordinates.map(({ rank, points: pointSequence }) => {
                 const points: [number, number][] = [
                   [width, height],
                   [0, height],
@@ -133,9 +131,9 @@ export default function DailyRankingGraphics() {
                   .map(([x, y]) => `${x},${y}`)
                   .join(' ');
 
-                const fill = PALETTE[index % PALETTE.length];
+                const fill = PALETTE[(rank - 1) % PALETTE.length];
                 return (
-                  <Fragment key={level}>
+                  <Fragment key={rank}>
                     <polygon
                       points={polygonString}
                       fill={fill}

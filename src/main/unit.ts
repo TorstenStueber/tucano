@@ -5,6 +5,7 @@ import {
   Progress,
   ProgressMeasure,
   Unit,
+  UnitItem,
   WordProgress,
 } from '../shared/unit';
 import { getVerbConfiguration } from './configuration';
@@ -16,7 +17,7 @@ import {
   storeCurrentUnit,
 } from './store';
 
-import getWordList from './wordlist';
+import { getWordList } from './wordlist';
 
 function shuffle<S>(array: S[]): S[] {
   for (let i = array.length - 1; i > 0; i -= 1) {
@@ -27,27 +28,63 @@ function shuffle<S>(array: S[]): S[] {
   return array;
 }
 
+function chooseSourceTranslation(word: Lemma): 'english' | 'german' {
+  if ((word.german?.length ?? 0) === 0) return 'english';
+  return Math.random() >= 0.5 ? 'english' : 'german';
+}
+
 function chooseCategories<S>(
   minimumLevel: number,
   categories: [S, ProgressMeasure | undefined][],
 ): S[] {
   let selected = 0;
 
-  const shuffledCategories = shuffle(categories);
+  const candidates = shuffle(categories).filter(
+    (category): category is [S, ProgressMeasure] => category[1] !== undefined,
+  );
 
-  return shuffledCategories
-    .filter(([, level]) => {
-      if (level === undefined) return false;
+  if (candidates.length === 0) return [];
 
+  let weakestCandidate = candidates[0];
+  candidates.forEach((candidate) => {
+    if (candidate[1].current < weakestCandidate[1].current) {
+      weakestCandidate = candidate;
+    }
+  });
+  const weakestLevel = weakestCandidate[1].current;
+
+  let weakestSelected = false;
+  const selectedCategories: [S, ProgressMeasure][] = candidates.filter(
+    (category): category is [S, ProgressMeasure] => {
+      const [, level] = category;
       const select =
         Math.random() + selected / 4 < 1.7 ** (minimumLevel - level.current);
-      if (select) selected += 1;
+      if (select) {
+        selected += 1;
+        if (level.current === weakestLevel) {
+          weakestSelected = true;
+        }
+      }
       return select;
-    })
-    .map(([category]) => category);
+    },
+  );
+
+  if (!weakestSelected) {
+    selectedCategories.unshift(weakestCandidate);
+  } else {
+    const weakestIndex = selectedCategories.findIndex(
+      ([, level]) => level.current === weakestLevel,
+    );
+    if (weakestIndex > 0) {
+      const [weakest] = selectedCategories.splice(weakestIndex, 1);
+      selectedCategories.unshift(weakest);
+    }
+  }
+
+  return selectedCategories.map(([category]) => category);
 }
 
-function determineQuestions(wordProgress: WordProgress): WordQuestions {
+export function determineQuestions(wordProgress: WordProgress): WordQuestions {
   const { innerProgress, level } = wordProgress;
 
   switch (innerProgress.type) {
@@ -66,10 +103,46 @@ function determineQuestions(wordProgress: WordProgress): WordQuestions {
 
         case 'male':
         case 'female':
-          return {
-            type: 'singleGenderNounQuestion',
-            questions: Math.random() >= 0.5 ? ['singular'] : ['plural'],
-          };
+          if (innerProgress.declination.number === 'onlyPlural') {
+            return {
+              type: 'singleGenderNounQuestion',
+              questions: ['plural'],
+            };
+          }
+
+          if (innerProgress.declination.number === 'onlySingular') {
+            return {
+              type: 'singleGenderNounQuestion',
+              questions: ['singular'],
+            };
+          }
+
+          {
+            const singular =
+              innerProgress.declination.gender === 'male'
+                ? innerProgress.declination.maleSingular
+                : innerProgress.declination.femaleSingular;
+            const plural =
+              innerProgress.declination.gender === 'male'
+                ? innerProgress.declination.malePlural
+                : innerProgress.declination.femalePlural;
+            const singularLevel = singular?.current ?? Number.POSITIVE_INFINITY;
+            const pluralLevel = plural?.current ?? Number.POSITIVE_INFINITY;
+
+            let question: 'singular' | 'plural';
+            if (singularLevel < pluralLevel) {
+              question = 'singular';
+            } else if (pluralLevel < singularLevel) {
+              question = 'plural';
+            } else {
+              question = Math.random() >= 0.5 ? 'singular' : 'plural';
+            }
+
+            return {
+              type: 'singleGenderNounQuestion',
+              questions: [question],
+            };
+          }
       }
       break;
 
@@ -154,13 +227,13 @@ function determineQuestions(wordProgress: WordProgress): WordQuestions {
     case 'adverb':
     case 'interjection':
     case 'simplePronoun':
+    case 'invariantDeterminer':
     case 'numeral':
       return {
         type: 'simpleQuestion',
         questions: undefined,
       };
 
-    case 'article':
     case 'adjective':
     case 'fullPronoun':
     case 'determiner':
@@ -175,6 +248,7 @@ function determineQuestions(wordProgress: WordProgress): WordQuestions {
       };
 
     case 'pluralPronoun':
+    case 'pluralDeterminer':
       return {
         type: 'declinationQuestion',
         questions: chooseCategories(level, [
@@ -192,14 +266,50 @@ async function lookupWord(wordId: WordId): Promise<Lemma | undefined> {
   return wordList.find((word) => word.wordId === wordId);
 }
 
+export async function resolveReviewWord(
+  currentUnit: CurrentUnit,
+): Promise<UnitItem | undefined> {
+  if (currentUnit.phase !== 'review') return undefined;
+
+  const wrongForm = currentUnit.wrongForms[0];
+  if (wrongForm === undefined) return undefined;
+
+  const word = await lookupWord(wrongForm.wordId);
+  if (word === undefined) {
+    throw new Error(`Word ${wrongForm.wordId} not found`);
+  }
+
+  return {
+    word,
+    sourceTranslation: chooseSourceTranslation(word),
+    questions: wrongForm.questions,
+    progress: getProgress()?.[wrongForm.wordId] ?? makeInitialProgress(word),
+  };
+}
+
+export async function withReviewWord(
+  currentUnit: CurrentUnit | undefined,
+): Promise<CurrentUnit | undefined> {
+  if (currentUnit === undefined) return undefined;
+  if (currentUnit.phase !== 'review') return currentUnit;
+
+  return {
+    ...currentUnit,
+    reviewWord: await resolveReviewWord(currentUnit),
+  };
+}
+
 export default async function compileUnit(
   noOfWords: number,
   progress: Progress,
 ): Promise<Unit> {
   const now = Date.now();
   const wordIdsDueToLearn = Object.entries(progress)
-    .filter(([, wordProgress]) => wordProgress.presentNextTime <= now)
-    .map(([wordId]) => wordId);
+    .filter(
+      ([wordId, wordProgress]) =>
+        /^\d+$/.test(wordId) && wordProgress.presentNextTime <= now,
+    )
+    .map(([wordId]) => Number(wordId));
 
   wordIdsDueToLearn.sort(
     (a, b) => progress[a].presentNextTime - progress[b].presentNextTime,
@@ -209,7 +319,7 @@ export default async function compileUnit(
   const addWord = (word: Lemma, wordProgress: WordProgress) => {
     unit.push({
       word,
-      sourceTranslation: Math.random() >= 0.5 ? 'english' : 'german',
+      sourceTranslation: chooseSourceTranslation(word),
       progress: wordProgress,
       questions: determineQuestions(wordProgress),
     });
@@ -247,14 +357,21 @@ export async function startUnit(noOfWords: number): Promise<CurrentUnit> {
   let currentUnit = getCurrentUnit();
 
   if (currentUnit !== undefined) {
-    return currentUnit;
+    return (await withReviewWord(currentUnit)) ?? currentUnit;
   }
 
   const unit = await compileUnit(noOfWords, progress);
 
   currentUnit = {
-    unit,
+    noOfWords: unit.length,
     remainingWords: unit,
+    statistics: {
+      up: {},
+      down: {},
+      new: 0,
+    },
+    phase: 'learning',
+    wrongForms: [],
   };
 
   storeCurrentUnit(currentUnit);

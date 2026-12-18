@@ -17,9 +17,12 @@
  * `./src/main.js` using webpack. This gives us some performance wins.
  */
 
+import { join } from 'path';
+
 import { app } from 'electron';
 import setupIpc from './ipc';
 import { createWindow, doesMainWindowExist } from './mainWindow';
+import { loadUsageAnnotations } from './usage';
 
 if (process.env.NODE_ENV === 'production') {
   const sourceMapSupport = require('source-map-support');
@@ -42,6 +45,7 @@ app
   .whenReady()
   .then(() => {
     setupIpc();
+    loadUsageAnnotations();
     createWindow();
     app.on('activate', () => {
       // On macOS it's common to re-create a window in the app when the
@@ -56,5 +60,6 @@ app.setAboutPanelOptions({
   applicationVersion: 'Version 0.0.1',
   version: 'v0.0.1',
   credits: 'Torsten Stüber',
+  iconPath: join(__dirname, '../../assets/icons/512x512.png'),
   // copyright: 'Torsten Stüber',
 });

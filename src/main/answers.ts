@@ -1,5 +1,12 @@
 import { extractDateString } from '../shared/date';
-import { AnswerResult, CurrentUnit, WordProgress } from '../shared/unit';
+import { selectQuestion } from '../shared/questions';
+import {
+  AnswerResult,
+  CurrentUnit,
+  UnitItem,
+  WordProgress,
+  WrongForm,
+} from '../shared/unit';
 import { getAlgorithmConfiguration } from './configuration';
 import {
   determinRanking,
@@ -12,6 +19,7 @@ import {
   getCurrentUnit,
   getDailyRanking,
   getProgress,
+  removeUndoPoint,
   storeCurrentAnswers,
   storeCurrentUnit,
   storeDailyRanking,
@@ -19,10 +27,77 @@ import {
   storeUndoPoint,
   undo,
 } from './store';
+import { resolveReviewWord, withReviewWord } from './unit';
 
-export default function submitAnswer(answer: string): AnswerResult {
+function getWrongForms(currentWord: UnitItem, answers: string[]): WrongForm[] {
+  const wrongForms: WrongForm[] = [];
+
+  answers.forEach((answer, index) => {
+    const { isCorrect } = isAnswerCorrect(currentWord, index, answer);
+    if (!isCorrect) {
+      wrongForms.push({
+        wordId: currentWord.word.wordId,
+        questions: selectQuestion(currentWord.questions, index),
+      });
+    }
+  });
+
+  return wrongForms;
+}
+
+async function submitReviewAnswer(
+  currentUnit: CurrentUnit,
+  answer: string,
+): Promise<AnswerResult> {
+  const currentWord = await resolveReviewWord(currentUnit);
+  if (currentWord === undefined) {
+    throw new Error('Not word left in this unit');
+  }
+
+  const answerIsCorrect = isAnswerCorrect(currentWord, 0, answer);
+  const newCurrentUnit: CurrentUnit = {
+    ...currentUnit,
+    wrongForms: [...currentUnit.wrongForms],
+  };
+
+  if (answerIsCorrect.isCorrect) {
+    newCurrentUnit.wrongForms.shift();
+  } else {
+    const wrongForm = newCurrentUnit.wrongForms.shift();
+    if (wrongForm === undefined) {
+      throw new Error('Not word left in this unit');
+    }
+    newCurrentUnit.wrongForms.push(wrongForm);
+  }
+
+  if (newCurrentUnit.wrongForms.length === 0) {
+    newCurrentUnit.phase = 'complete';
+  }
+
+  storeCurrentAnswers([]);
+  storeCurrentUnit(newCurrentUnit);
+
+  return {
+    newCurrentUnit: (await withReviewWord(newCurrentUnit)) ?? newCurrentUnit,
+    newCurrentAnswers: [],
+    givenAnswer: answer,
+    ...answerIsCorrect,
+  };
+}
+
+export default async function submitAnswer(
+  answer: string,
+): Promise<AnswerResult> {
   const currentUnit = getCurrentUnit();
   if (!currentUnit) throw new Error('Not currently in a unit');
+
+  if (currentUnit.phase === 'review') {
+    return submitReviewAnswer(currentUnit, answer);
+  }
+
+  if (currentUnit.phase === 'complete') {
+    throw new Error('Unit is already complete');
+  }
 
   const currentWord = currentUnit.remainingWords[0];
   if (currentWord === undefined) throw new Error('Not word left in this unit');
@@ -74,6 +149,8 @@ export default function submitAnswer(answer: string): AnswerResult {
   };
 
   const progress = getProgress() ?? {};
+  const previousLevel = progress[currentWord.word.wordId]?.level;
+
   progress[currentWord.word.wordId] = newProgress;
   storeProgress(progress);
 
@@ -83,29 +160,56 @@ export default function submitAnswer(answer: string): AnswerResult {
   dailyRankings[dateString] = ranking;
   storeDailyRanking(dailyRankings);
 
-  const newCurrentUnit = {
+  const newCurrentUnit: CurrentUnit = {
     ...currentUnit,
-    remainingWors: [...currentUnit.remainingWords],
+    remainingWords: [...currentUnit.remainingWords],
+    wrongForms: [...currentUnit.wrongForms],
   };
+  const wrongForms = getWrongForms(currentWord, currentAnswers);
   newCurrentUnit.remainingWords.shift();
+  newCurrentUnit.wrongForms.push(...wrongForms);
+
+  if (previousLevel === undefined) {
+    newCurrentUnit.statistics.new += 1;
+  } else if (previousLevel < newLevel) {
+    const key = `${previousLevel}->${newLevel}`;
+    newCurrentUnit.statistics.up[key] =
+      (newCurrentUnit.statistics.up[key] ?? 0) + 1;
+  } else if (previousLevel > newLevel) {
+    const key = `${previousLevel}->${newLevel}`;
+    newCurrentUnit.statistics.down[key] =
+      (newCurrentUnit.statistics.down[key] ?? 0) + 1;
+  }
+
+  if (newCurrentUnit.remainingWords.length === 0) {
+    if (newCurrentUnit.wrongForms.length > 0) {
+      newCurrentUnit.phase = 'review';
+      removeUndoPoint();
+    } else {
+      newCurrentUnit.phase = 'complete';
+    }
+  }
 
   currentAnswers = [];
   storeCurrentAnswers(currentAnswers);
 
   storeCurrentUnit(newCurrentUnit);
   return {
-    newCurrentUnit,
+    newCurrentUnit: (await withReviewWord(newCurrentUnit)) ?? newCurrentUnit,
     newCurrentAnswers: currentAnswers,
     givenAnswer: answer,
     ...answerIsCorrect,
   };
 }
 
-export function undoAnswer(): {
+export async function undoAnswer(): Promise<{
   currentUnit: CurrentUnit | undefined;
   currentAnswers: string[] | undefined;
-} {
+}> {
   undo();
 
-  return { currentUnit: getCurrentUnit(), currentAnswers: getCurrentAnswers() };
+  return {
+    currentUnit: await withReviewWord(getCurrentUnit()),
+    currentAnswers: getCurrentAnswers(),
+  };
 }

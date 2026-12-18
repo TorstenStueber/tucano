@@ -11,7 +11,16 @@ interface UndoPoint {
 }
 
 export function getCurrentUnit(): CurrentUnit | undefined {
-  return store.get('currentUnit') as CurrentUnit | undefined;
+  const currentUnit = store.get('currentUnit') as CurrentUnit | undefined;
+  if (currentUnit === undefined) return undefined;
+
+  return {
+    ...currentUnit,
+    phase:
+      currentUnit.phase ??
+      (currentUnit.remainingWords.length > 0 ? 'learning' : 'complete'),
+    wrongForms: currentUnit.wrongForms ?? [],
+  };
 }
 
 export function getProgress(): Progress | undefined {
@@ -34,7 +43,9 @@ export function storeCurrentUnit(unit: CurrentUnit | undefined) {
   if (unit === undefined) {
     store.delete('currentUnit');
   } else {
-    store.set('currentUnit', unit);
+    const storedUnit = { ...unit };
+    delete storedUnit.reviewWord;
+    store.set('currentUnit', storedUnit);
   }
 }
 
@@ -92,6 +103,8 @@ export function resetAllStorage() {
   storeCurrentUnit(undefined);
   storeProgress(undefined);
   storeCurrentAnswers(undefined);
+  storeDailyRanking(undefined);
+  removeUndoPoint();
 }
 
 export function loadAllStorage() {

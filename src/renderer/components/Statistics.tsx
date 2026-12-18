@@ -60,27 +60,93 @@ export default function Statistics() {
 
   if (statistics === undefined) return null;
 
+  const practiced = statistics.ranks.reduce((a, b) => a + b[1], 0);
+  const total = statistics.totalNumberOfWords;
+  const percent = total > 0 ? Math.round((practiced / total) * 100) : 0;
+  const maxRankCount = Math.max(
+    ...statistics.ranks.map(([, count]) => count),
+    1,
+  );
+
   return (
-    <div className="px-2 w-2/5">
-      <div className="bg-opacity-80 rounded-md bg-slate-300 p-5 shadow-xl">
-        <div className="text-center text-2xl font-semibold pb-2">Progress</div>
-        <div>Total number of words: {statistics.totalNumberOfWords}</div>
-        <div className="font-semibold mt-3">Already practiced</div>
-        <div>In total: {statistics.ranks.reduce((a, b) => a + b[1], 0)}</div>
-        {statistics.ranks.map((rank) => (
-          <div key={rank[0]} className="pl-3">
-            - Level {rank[0]}: {rank[1]} words
-          </div>
-        ))}
-        <div className="mt-2">
-          Words ready to learn again: {statistics.readyForUnit}
-        </div>
-        {minutesToNextGetsReady !== undefined && (
-          <div className="mt-2">
-            Next word gets ready in {minutesToNextGetsReady}
-          </div>
-        )}
+    <div className="flex h-full w-full flex-col rounded-md bg-slate-300 bg-opacity-80 p-5 shadow-xl">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+          Progress
+        </h2>
+        <span className="text-sm font-semibold tabular-nums text-slate-700">
+          {percent}%
+        </span>
       </div>
+      <div className="mt-1 text-2xl font-bold leading-tight">
+        {practiced}
+        <span className="text-base font-medium text-slate-600">
+          {' '}
+          of {total} words practiced
+        </span>
+      </div>
+      <div
+        className="mt-3 h-2 overflow-hidden rounded-full bg-slate-400/60"
+        role="progressbar"
+        aria-label="Words practiced"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={practiced}
+      >
+        <div
+          className="h-full rounded-full bg-slate-700"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <div className="mt-4 rounded-md bg-white/60 p-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Due now
+            </div>
+            <div className="mt-0.5 text-2xl font-bold tabular-nums">
+              {statistics.readyForUnit}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Next review
+            </div>
+            <div className="mt-0.5 text-base font-semibold text-slate-800">
+              {minutesToNextGetsReady !== undefined
+                ? `in ${minutesToNextGetsReady}`
+                : '—'}
+            </div>
+          </div>
+        </div>
+      </div>
+      {statistics.ranks.some(([, count]) => count > 0) && (
+        <div className="mt-5">
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            By level
+          </div>
+          <div className="mt-2 space-y-1.5">
+            {statistics.ranks.map(([level, count]) =>
+              count > 0 ? (
+                <div key={level} className="flex items-center gap-2 text-sm">
+                  <span className="w-16 shrink-0 text-slate-600">
+                    Level {level}
+                  </span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-400/50">
+                    <div
+                      className="h-full rounded-full bg-slate-700"
+                      style={{ width: `${(count / maxRankCount) * 100}%` }}
+                    />
+                  </div>
+                  <span className="w-8 shrink-0 text-right font-semibold tabular-nums">
+                    {count}
+                  </span>
+                </div>
+              ) : null,
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

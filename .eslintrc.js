@@ -31,6 +31,8 @@ module.exports = {
     'no-await-in-loop': 'off',
     'import/prefer-default-export': 'off',
     'no-nested-ternary': 'off',
+    'no-use-before-define': 'off',
+    'jsx-a11y/no-autofocus': 'off',
   },
   parserOptions: {
     ecmaVersion: 2022,

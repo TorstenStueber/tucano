@@ -56,3 +56,51 @@ export type WordQuestions =
   | DeclinationQuestions
   | VerbQuestions
   | SimpleQuestions;
+
+export function selectQuestion(
+  questions: WordQuestions,
+  questionIndex: number,
+): WordQuestions {
+  switch (questions.type) {
+    case 'singleGenderNounQuestion': {
+      const question = questions.questions.at(questionIndex);
+      if (question === undefined) {
+        throw new Error('Question index out of range');
+      }
+
+      return {
+        type: 'singleGenderNounQuestion',
+        questions: [question],
+      };
+    }
+
+    case 'declinationQuestion': {
+      const question = questions.questions.at(questionIndex);
+      if (question === undefined) {
+        throw new Error('Question index out of range');
+      }
+
+      return {
+        type: 'declinationQuestion',
+        questions: [question],
+      };
+    }
+
+    case 'verbQuestion': {
+      const question = questions.questions.at(questionIndex);
+      if (question === undefined) {
+        throw new Error('Question index out of range');
+      }
+
+      return {
+        type: 'verbQuestion',
+        questions: [question],
+      };
+    }
+
+    case 'simpleQuestion':
+      return questions;
+  }
+
+  throw new Error('Unreachable');
+}

@@ -19,12 +19,13 @@ export interface WordStructureSimple<S> {
     | 'adverb'
     | 'interjection'
     | 'numeral'
-    | 'simplePronoun';
+    | 'simplePronoun'
+    | 'invariantDeterminer';
   standard: S;
 }
 
 export interface WordStructureStandardDeclination<S> {
-  type: 'article' | 'adjective' | 'determiner' | 'fullPronoun';
+  type: 'adjective' | 'determiner' | 'fullPronoun';
   maleSingular: S;
   femaleSingular: S;
   malePlural: S;
@@ -33,6 +34,12 @@ export interface WordStructureStandardDeclination<S> {
 
 export interface WordStructurePluralPronoun<S> {
   type: 'pluralPronoun';
+  malePlural: S;
+  femalePlural: S;
+}
+
+export interface WordStructurePluralDeterminer<S> {
+  type: 'pluralDeterminer';
   malePlural: S;
   femalePlural: S;
 }
@@ -86,7 +93,8 @@ export type WordStructure<S> =
   | WordStructureVerb<S>
   | WordStructureSimple<S>
   | WordStructureStandardDeclination<S>
-  | WordStructurePluralPronoun<S>;
+  | WordStructurePluralPronoun<S>
+  | WordStructurePluralDeterminer<S>;
 
 function cloneNounDeclination<S>(
   value: NounDeclination<S>,
@@ -149,6 +157,17 @@ function cloneWordStructurePluralPronoun<S>(
   value: WordStructurePluralPronoun<S>,
   baseClone: (base: S) => S,
 ): WordStructurePluralPronoun<S> {
+  return {
+    type: value.type,
+    malePlural: baseClone(value.malePlural),
+    femalePlural: baseClone(value.femalePlural),
+  };
+}
+
+function cloneWordStructurePluralDeterminer<S>(
+  value: WordStructurePluralDeterminer<S>,
+  baseClone: (base: S) => S,
+): WordStructurePluralDeterminer<S> {
   return {
     type: value.type,
     malePlural: baseClone(value.malePlural),
@@ -296,9 +315,9 @@ export function cloneWordStructure<S>(
     case 'interjection':
     case 'numeral':
     case 'simplePronoun':
+    case 'invariantDeterminer':
       return cloneWordStructureSimple(value, baseClone);
 
-    case 'article':
     case 'adjective':
     case 'determiner':
     case 'fullPronoun':
@@ -306,6 +325,9 @@ export function cloneWordStructure<S>(
 
     case 'pluralPronoun':
       return cloneWordStructurePluralPronoun(value, baseClone);
+
+    case 'pluralDeterminer':
+      return cloneWordStructurePluralDeterminer(value, baseClone);
   }
 
   throw new Error('Unreachable');

@@ -5,6 +5,21 @@ interface DarwinMenuItemConstructorOptions extends MenuItemConstructorOptions {
   submenu?: DarwinMenuItemConstructorOptions[] | Menu;
 }
 
+function buildEditMenu(label: string): MenuItemConstructorOptions {
+  return {
+    label,
+    submenu: [
+      { role: 'undo' },
+      { role: 'redo' },
+      { type: 'separator' },
+      { role: 'cut' },
+      { role: 'copy' },
+      { role: 'paste' },
+      { role: 'selectAll' },
+    ],
+  };
+}
+
 export default class MenuBuilder {
   mainWindow: BrowserWindow;
 
@@ -13,12 +28,7 @@ export default class MenuBuilder {
   }
 
   buildMenu(): Menu {
-    if (
-      process.env.NODE_ENV === 'development' ||
-      process.env.DEBUG_PROD === 'true'
-    ) {
-      this.setupDevelopmentEnvironment();
-    }
+    this.setupContextMenu();
 
     const template =
       process.platform === 'darwin'
@@ -31,18 +41,42 @@ export default class MenuBuilder {
     return menu;
   }
 
-  setupDevelopmentEnvironment(): void {
-    this.mainWindow.webContents.on('context-menu', (_, props) => {
-      const { x, y } = props;
+  setupContextMenu(): void {
+    const isDebug =
+      process.env.NODE_ENV === 'development' ||
+      process.env.DEBUG_PROD === 'true';
 
-      Menu.buildFromTemplate([
-        {
+    this.mainWindow.webContents.on('context-menu', (_, props) => {
+      const { x, y, editFlags } = props;
+      const template: MenuItemConstructorOptions[] = [];
+
+      if (props.isEditable) {
+        template.push(
+          { role: 'cut', enabled: editFlags.canCut },
+          { role: 'copy', enabled: editFlags.canCopy },
+          { role: 'paste', enabled: editFlags.canPaste },
+          { type: 'separator' },
+          { role: 'selectAll', enabled: editFlags.canSelectAll },
+        );
+      } else if (props.selectionText.length > 0) {
+        template.push({ role: 'copy' });
+      }
+
+      if (isDebug) {
+        if (template.length > 0) {
+          template.push({ type: 'separator' });
+        }
+        template.push({
           label: 'Inspect element',
           click: () => {
             this.mainWindow.webContents.inspectElement(x, y);
           },
-        },
-      ]).popup({ window: this.mainWindow });
+        });
+      }
+
+      if (template.length > 0) {
+        Menu.buildFromTemplate(template).popup({ window: this.mainWindow });
+      }
     });
   }
 
@@ -78,22 +112,6 @@ export default class MenuBuilder {
         },
       ],
     };
-    /* const subMenuEdit: DarwinMenuItemConstructorOptions = {
-      label: 'Edit',
-      submenu: [
-        { label: 'Undo', accelerator: 'Command+Z', selector: 'undo:' },
-        { label: 'Redo', accelerator: 'Shift+Command+Z', selector: 'redo:' },
-        { type: 'separator' },
-        { label: 'Cut', accelerator: 'Command+X', selector: 'cut:' },
-        { label: 'Copy', accelerator: 'Command+C', selector: 'copy:' },
-        { label: 'Paste', accelerator: 'Command+V', selector: 'paste:' },
-        {
-          label: 'Select All',
-          accelerator: 'Command+A',
-          selector: 'selectAll:',
-        },
-      ],
-    }; */
     const subMenuViewDev: MenuItemConstructorOptions = {
       label: 'View',
       submenu: [
@@ -191,7 +209,7 @@ export default class MenuBuilder {
 
     return [
       subMenuAbout,
-      /* subMenuEdit, */
+      buildEditMenu('Edit'),
       subMenuView,
       subMenuWindow,
       /* , subMenuHelp */
@@ -216,6 +234,7 @@ export default class MenuBuilder {
           },
         ],
       },
+      buildEditMenu('&Edit'),
       {
         label: '&View',
         submenu:

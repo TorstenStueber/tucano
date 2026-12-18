@@ -1,6 +1,15 @@
 {
-  "description": "A foundation for scalable desktop apps",
+  "description": "A language learning app for Brazilian Portuguese",
+  "author": "Torsten Stüber",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TorstenStueber/tucano.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TorstenStueber/tucano/issues"
+  },
+  "homepage": "https://github.com/TorstenStueber/tucano#readme",
   "main": "./src/main/main.ts",
   "scripts": {
     "build": "concurrently \"npm run build:main\" \"npm run build:renderer\"",
@@ -14,7 +23,8 @@
     "start": "ts-node ./.erb/scripts/check-port-in-use.js && npm run start:renderer",
     "start:main": "cross-env NODE_ENV=development electronmon -r ts-node/register/transpile-only .",
     "start:preload": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.preload.dev.ts",
-    "start:renderer": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack serve --config ./.erb/configs/webpack.config.renderer.dev.ts"
+    "start:renderer": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack serve --config ./.erb/configs/webpack.config.renderer.dev.ts",
+    "test": "jest"
   },
   "prettier": {
     "singleQuote": true,
@@ -30,7 +40,19 @@
       }
     ]
   },
+  "jest": {
+    "testEnvironment": "node",
+    "watchman": false,
+    "testPathIgnorePatterns": [
+      "release/app/dist",
+      ".erb/dll"
+    ],
+    "transform": {
+      "\\.(ts|tsx|js|jsx)$": "ts-jest"
+    }
+  },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "electron-debug": "^3.2.0",
     "electron-log": "^4.4.8",
     "electron-store": "^8.1.0",
@@ -159,7 +181,7 @@
       "target": [
         "AppImage"
       ],
-      "category": "Development"
+      "category": "Education"
     },
     "directories": {
       "app": "release/app",
@@ -171,12 +193,9 @@
     ],
     "publish": {
       "provider": "github",
-      "owner": "electron-react-boilerplate",
-      "repo": "electron-react-boilerplate"
+      "owner": "TorstenStueber",
+      "repo": "tucano"
     }
-  },
-  "collective": {
-    "url": "https://opencollective.com/electron-react-boilerplate-594"
   },
   "engines": {
     "node": ">=21.2.0",

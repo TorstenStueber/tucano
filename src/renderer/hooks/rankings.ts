@@ -12,7 +12,7 @@ export type PointSequence = Coordinate[];
 export type HorizontalLine = { score: number; y: number };
 
 const MIN_WIDTH = 100;
-const Y_STEP_PER_DAY = 2;
+const X_STEP_PER_DAY = 2;
 
 function getFirstAndLastDayOfMonth(yearMonthString: string) {
   const firstDay = new Date(yearMonthString);
@@ -89,7 +89,7 @@ export function useRanking() {
     const noOfDataPoints = sortedRanking.length;
     const xStep =
       noOfDataPoints > 1
-        ? Math.max(Y_STEP_PER_DAY, MIN_WIDTH / (noOfDataPoints - 1))
+        ? Math.max(X_STEP_PER_DAY, MIN_WIDTH / (noOfDataPoints - 1))
         : 0;
 
     const sortedRankingWithX = sortedRanking.map(
@@ -136,9 +136,9 @@ export function useRanking() {
     );
 
     let maxScore = 0;
-    const accumulated = [];
+    const accumulated: { rank: number; scores: number[] }[] = [];
     let lastRow: number[] | undefined;
-    for (let rank = maximumRank; rank >= 1; rank -= 1) {
+    for (let rank = 1; rank <= maximumRank; rank += 1) {
       // eslint-disable-next-line no-loop-func
       const row = sortedRanking.map(({ ranking }, index) => {
         const score = ranking.find(([r]) => r === rank)?.[1] ?? 0;
@@ -146,18 +146,20 @@ export function useRanking() {
         maxScore = Math.max(maxScore, accumulatedScore);
         return accumulatedScore;
       });
-      accumulated.push(row);
+      accumulated.push({ rank, scores: row });
       lastRow = row;
     }
 
     accumulated.reverse();
 
-    const coordinates: PointSequence[] = accumulated.map((row) =>
-      row.map((score, timeIndex) => ({
-        x: timeIndex * xStep,
-        y: ((maxScore - score) / maxScore) * height,
-      })),
-    );
+    const coordinates: { rank: number; points: PointSequence }[] =
+      accumulated.map((row) => ({
+        rank: row.rank,
+        points: row.scores.map((score, timeIndex) => ({
+          x: timeIndex * xStep,
+          y: ((maxScore - score) / maxScore) * height,
+        })),
+      }));
 
     return {
       width: (noOfDataPoints - 1) * xStep,

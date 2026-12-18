@@ -1,7 +1,12 @@
-import { createHash } from 'node:crypto';
-
-import wordListJson from './wordList.json';
-import { Lemma, WordVariant } from '../../shared/dictionary/lemma';
+import wordListJson from './wordList.local.json';
+import {
+  FormPronunciation,
+  FormPronunciationNode,
+  GeneratedPronunciation,
+  Lemma,
+  Pronunciation,
+  WordVariant,
+} from '../../shared/dictionary/lemma';
 
 import {
   Conjugation,
@@ -11,11 +16,14 @@ import {
   NounDeclination,
   WordStructure,
   WordStructureNoun,
+  WordStructurePluralDeterminer,
   WordStructurePluralPronoun,
   WordStructureSimple,
   WordStructureStandardDeclination,
   WordStructureVerb,
 } from '../../shared/dictionary/wordStructure';
+import { createSearchStructure } from './search';
+import { ReverseIndexItem } from '../../shared/dictionary';
 
 type Validator<T> = (value: unknown, debugString: string) => T;
 
@@ -55,6 +63,13 @@ const validateOptional = <T>(
 const validateString: Validator<string> = (value, debugString) => {
   if (typeof value !== 'string') {
     throw new Error(`Expected string, got ${typeof value} at ${debugString}`);
+  }
+  return value;
+};
+
+const validateNumber: Validator<number> = (value, debugString) => {
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    throw new Error(`Expected integer, got ${typeof value} at ${debugString}`);
   }
   return value;
 };
@@ -164,7 +179,8 @@ const validateWordStructureSimple = (
       type !== 'adverb' &&
       type !== 'interjection' &&
       type !== 'numeral' &&
-      type !== 'simplePronoun'
+      type !== 'simplePronoun' &&
+      type !== 'invariantDeterminer'
     ) {
       throw new Error(`Unexpected value at ${debugString}.type`);
     }
@@ -182,12 +198,7 @@ const validateWordStructureStandardDeclination: Validator<
   const malePlural = getElement(value, 'malePlural', debugString);
   const femalePlural = getElement(value, 'femalePlural', debugString);
 
-  if (
-    type !== 'article' &&
-    type !== 'adjective' &&
-    type !== 'determiner' &&
-    type !== 'fullPronoun'
-  ) {
+  if (type !== 'adjective' && type !== 'determiner' && type !== 'fullPronoun') {
     throw new Error(`Unexpected value at ${debugString}.type`);
   }
 
@@ -201,6 +212,198 @@ const validateWordStructureStandardDeclination: Validator<
     malePlural: validateWord(malePlural, `${debugString}.malePlural`),
     femalePlural: validateWord(femalePlural, `${debugString}.femalePlural`),
   };
+};
+
+const validateWordStructurePluralDeterminer: Validator<
+  WordStructurePluralDeterminer<WordVariant>
+> = (value, debugString) => {
+  const type = getElement(value, 'type', debugString);
+  const malePlural = getElement(value, 'malePlural', debugString);
+  const femalePlural = getElement(value, 'femalePlural', debugString);
+
+  if (type !== 'pluralDeterminer') {
+    throw new Error(`Unexpected value at ${debugString}.type`);
+  }
+
+  return {
+    type,
+    malePlural: validateWord(malePlural, `${debugString}.malePlural`),
+    femalePlural: validateWord(femalePlural, `${debugString}.femalePlural`),
+  };
+};
+
+const validatePronunciation: Validator<Pronunciation> = (
+  value,
+  debugString,
+) => {
+  const ipa = validateString(
+    getElement(value, 'ipa', debugString),
+    `${debugString}.ipa`,
+  );
+  const region = validateString(
+    getElement(value, 'region', debugString),
+    `${debugString}.region`,
+  );
+  const source = validateString(
+    getElement(value, 'source', debugString),
+    `${debugString}.source`,
+  );
+  const sourceVersion = validateString(
+    getElement(value, 'sourceVersion', debugString),
+    `${debugString}.sourceVersion`,
+  );
+  const confidence = validateString(
+    getElement(value, 'confidence', debugString),
+    `${debugString}.confidence`,
+  );
+  const origin = validateString(
+    getElement(value, 'origin', debugString),
+    `${debugString}.origin`,
+  );
+
+  if (!ipa.startsWith('/') || !ipa.endsWith('/')) {
+    throw new Error(`Invalid IPA at ${debugString}.ipa`);
+  }
+  if (region !== 'BR') {
+    throw new Error(`Unexpected region at ${debugString}.region`);
+  }
+  if (source !== 'kaikki' && source !== 'manual') {
+    throw new Error(`Unexpected source at ${debugString}.source`);
+  }
+  if (confidence !== 'high' && confidence !== 'medium') {
+    throw new Error(`Unexpected confidence at ${debugString}.confidence`);
+  }
+  if (origin !== 'machine' && origin !== 'manual') {
+    throw new Error(`Unexpected origin at ${debugString}.origin`);
+  }
+
+  return {
+    ipa,
+    region,
+    source,
+    sourceVersion,
+    confidence,
+    origin,
+  };
+};
+
+const validateGeneratedPronunciation: Validator<GeneratedPronunciation> = (
+  value,
+  debugString,
+) => {
+  const ipa = validateString(
+    getElement(value, 'ipa', debugString),
+    `${debugString}.ipa`,
+  );
+  const region = validateString(
+    getElement(value, 'region', debugString),
+    `${debugString}.region`,
+  );
+  const source = validateString(
+    getElement(value, 'source', debugString),
+    `${debugString}.source`,
+  );
+  const sourceVersion = validateString(
+    getElement(value, 'sourceVersion', debugString),
+    `${debugString}.sourceVersion`,
+  );
+  const confidence = validateString(
+    getElement(value, 'confidence', debugString),
+    `${debugString}.confidence`,
+  );
+  const origin = validateString(
+    getElement(value, 'origin', debugString),
+    `${debugString}.origin`,
+  );
+
+  if (!ipa.startsWith('/') || !ipa.endsWith('/')) {
+    throw new Error(`Invalid generated IPA at ${debugString}.ipa`);
+  }
+  if (region !== 'BR') {
+    throw new Error(`Unexpected region at ${debugString}.region`);
+  }
+  if (source !== 'tinyg2p') {
+    throw new Error(`Unexpected source at ${debugString}.source`);
+  }
+  if (confidence !== 'high' && confidence !== 'medium') {
+    throw new Error(`Unexpected confidence at ${debugString}.confidence`);
+  }
+  if (origin !== 'machine') {
+    throw new Error(`Unexpected origin at ${debugString}.origin`);
+  }
+
+  return {
+    ipa,
+    region,
+    source,
+    sourceVersion,
+    confidence,
+    origin,
+  };
+};
+
+const FORM_PRONUNCIATION_METADATA_KEYS = new Set([
+  'conjugationForm',
+  'gender',
+  'number',
+]);
+
+const validateFormPronunciationNode: Validator<FormPronunciationNode> = (
+  value,
+  debugString,
+) => {
+  if (typeof value === 'string') {
+    if (
+      value.length < 2 ||
+      !value.startsWith('/') ||
+      !value.endsWith('/') ||
+      value.slice(1, -1).trim().length === 0
+    ) {
+      throw new Error(`Invalid form IPA at ${debugString}`);
+    }
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      throw new Error(`Empty form IPA array at ${debugString}`);
+    }
+    return value.map((element, index) =>
+      validateFormPronunciationNode(element, `${debugString}[${index}]`),
+    );
+  }
+
+  if (typeof value === 'object' && value !== null) {
+    const result: { [key: string]: FormPronunciationNode } = {};
+    for (const [key, child] of Object.entries(value)) {
+      if (FORM_PRONUNCIATION_METADATA_KEYS.has(key)) {
+        throw new Error(`Unexpected metadata field ${key} at ${debugString}`);
+      }
+      result[key] = validateFormPronunciationNode(
+        child,
+        `${debugString}.${key}`,
+      );
+    }
+    if (Object.keys(result).length === 0) {
+      throw new Error(`Empty form IPA object at ${debugString}`);
+    }
+    return result;
+  }
+
+  throw new Error(
+    `Expected form IPA string, array, or object at ${debugString}`,
+  );
+};
+
+const validateFormPronunciation: Validator<FormPronunciation> = (
+  value,
+  debugString,
+) => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`Expected object at ${debugString}`);
+  }
+
+  return validateFormPronunciationNode(value, debugString) as FormPronunciation;
 };
 
 const validateWordStructurePluralPronoun: Validator<
@@ -400,9 +603,15 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
   );
 
   const wordId = getElement(value, 'wordId', debugString);
-  const usage = getElement(value, 'usage', debugString);
   const german = getElement(value, 'german', debugString);
   const english = getElement(value, 'english', debugString);
+  const pronunciation = getElement(value, 'pronunciation', debugString);
+  const generatedPronunciation = getElement(
+    value,
+    'generatedPronunciation',
+    debugString,
+  );
+  const formPronunciation = getElement(value, 'formPronunciation', debugString);
   const type = getElement(value, 'type', debugString);
 
   let wordStructure: WordStructure<WordVariant>;
@@ -421,9 +630,9 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
     case 'interjection':
     case 'numeral':
     case 'simplePronoun':
+    case 'invariantDeterminer':
       wordStructure = validateWordStructureSimple(word)(value, debugString);
       break;
-    case 'article':
     case 'adjective':
     case 'determiner':
     case 'fullPronoun':
@@ -435,16 +644,39 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
     case 'pluralPronoun':
       wordStructure = validateWordStructurePluralPronoun(value, debugString);
       break;
+    case 'pluralDeterminer':
+      wordStructure = validateWordStructurePluralDeterminer(value, debugString);
+      break;
     default:
       throw new Error(`Unexpected value at ${debugString}.type`);
   }
 
+  if (pronunciation !== undefined && generatedPronunciation !== undefined) {
+    throw new Error(
+      `Expected only one headword pronunciation source at ${debugString}`,
+    );
+  }
+
   return {
     word,
-    wordId: validateString(wordId, `${debugString}.wordId`),
-    usage: validateOptional(validateString)(usage, `${debugString}.usage`),
-    german: validateArray(validateString)(german, `${debugString}.german`),
+    wordId: validateNumber(wordId, `${debugString}.wordId`),
+    german: validateOptional(validateArray(validateString))(
+      german,
+      `${debugString}.german`,
+    ),
     english: validateArray(validateString)(english, `${debugString}.english`),
+    pronunciation: validateOptional(validatePronunciation)(
+      pronunciation,
+      `${debugString}.pronunciation`,
+    ),
+    generatedPronunciation: validateOptional(validateGeneratedPronunciation)(
+      generatedPronunciation,
+      `${debugString}.generatedPronunciation`,
+    ),
+    formPronunciation: validateOptional(validateFormPronunciation)(
+      formPronunciation,
+      `${debugString}.formPronunciation`,
+    ),
     ...wordStructure,
   };
 };
@@ -459,27 +691,23 @@ async function initializeWordList() {
       'wordList',
     );
 
-    const hashes: Record<string, string> = {};
-    validatedWordList.forEach((word) => {
-      hashes[word.wordId] = createHash('sha256')
-        .update(word.wordId)
-        .digest()
-        .toString('hex');
-    });
+    const index = createSearchStructure(validatedWordList);
 
-    validatedWordList.sort((a, b) =>
-      hashes[a.wordId] < hashes[b.wordId] ? -1 : 1,
-    );
-
-    return validatedWordList;
+    return { wordList: validatedWordList, index };
   } catch (error) {
     console.error('Error while validating word list', error);
-    return [];
+    return { wordList: [], index: [] };
   }
 }
 
-const wordListPromise = initializeWordList();
+const wordListAndIndexPromise = initializeWordList();
 
-export default function getWordList(): Promise<Lemma[]> {
-  return wordListPromise;
+export async function getWordList(): Promise<Lemma[]> {
+  const wordListAndIndex = await wordListAndIndexPromise;
+  return wordListAndIndex.wordList;
+}
+
+export async function getIndex(): Promise<ReverseIndexItem[]> {
+  const wordListAndIndex = await wordListAndIndexPromise;
+  return wordListAndIndex.index;
 }

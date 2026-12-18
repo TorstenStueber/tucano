@@ -1,12 +1,10 @@
 {
   "name": "tucano",
   "version": "4.6.0",
-  "description": "A foundation for scalable desktop apps",
+  "description": "A language learning app for Brazilian Portuguese",
   "license": "MIT",
   "author": {
-    "name": "Electron React Boilerplate Maintainers",
-    "email": "electronreactboilerplate@gmail.com",
-    "url": "https://github.com/electron-react-boilerplate"
+    "name": "Torsten Stüber"
   },
   "main": "./dist/main/main.js",
   "scripts": {
