@@ -6,6 +6,13 @@ usage annotations, and pre-generated IBM audio.
 
 Built with Electron, React, TypeScript, and Tailwind CSS.
 
+## At a glance
+
+- **19,616** dictionary lemmas and phrases in learning order
+- **151,323** distinct written forms across headwords and inflections
+- **152,663** pre-generated pronunciation sound snippets
+- **39,232** example sentences
+
 ## Requirements
 
 - Node.js >= 21.2.0 and npm >= 7
