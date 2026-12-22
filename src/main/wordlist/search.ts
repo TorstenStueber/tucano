@@ -6,10 +6,13 @@ import {
   InflectionTypeImperative,
   InflectionTypeTime,
   ReverseIndexItem,
+  SearchMatch,
 } from '../../shared/dictionary';
 import { Lemma, WordVariant } from '../../shared/dictionary/lemma';
 import {
+  Conjugation,
   WordStructureNoun,
+  WordStructurePhrase,
   WordStructurePluralDeterminer,
   WordStructurePluralPronoun,
   WordStructureSimple,
@@ -18,7 +21,13 @@ import {
 } from '../../shared/dictionary/wordStructure';
 
 export function createSearchStructure(wordList: Lemma[]): ReverseIndexItem[] {
-  const reverseIndex = wordList.flatMap(extractReverseIndexItems);
+  const reverseIndex: ReverseIndexItem[] = [];
+
+  for (const lemma of wordList) {
+    const lemmaItems = extractReverseIndexItems(lemma);
+    reverseIndex.push(...lemmaItems);
+    reverseIndex.push(...extractAliasIndexItems(lemma, lemmaItems));
+  }
 
   reverseIndex.sort((a, b) => {
     if (a.normalized < b.normalized) return -1;
@@ -57,6 +66,8 @@ export function createSearchStructure(wordList: Lemma[]): ReverseIndexItem[] {
           return 12;
         case 'pluralPronoun':
           return 13;
+        case 'phrase':
+          return 14;
       }
 
       throw new Error('Unreachable');
@@ -145,6 +156,9 @@ function extractReverseIndexItems(lemma: Lemma): ReverseIndexItem[] {
     case 'verb':
       return extractReverseIndexItemsVerb(lemma);
 
+    case 'phrase':
+      return extractReverseIndexItemsPhrase(lemma);
+
     case 'preposition':
     case 'conjunction':
     case 'adverb':
@@ -183,6 +197,7 @@ function appendReverseIndexItems(
       lemma,
       word,
       normalized: normalizeWord(word),
+      match: 'form',
     });
 
     return;
@@ -194,6 +209,7 @@ function appendReverseIndexItems(
       lemma,
       word: wordVariant,
       normalized: normalizeWord(wordVariant),
+      match: 'form',
     }),
   );
 }
@@ -218,10 +234,17 @@ function extractReverseIndexItemsNoun(
 function extractReverseIndexItemsVerb(
   lemma: Lemma & WordStructureVerb<WordVariant>,
 ): ReverseIndexItem[] {
+  return extractReverseIndexItemsConjugation(lemma, lemma.conjugation);
+}
+
+function extractReverseIndexItemsConjugation(
+  lemma: Lemma,
+  conjugation: Conjugation<WordVariant>,
+): ReverseIndexItem[] {
   const result: ReverseIndexItem[] = [];
 
   const appendSimple = (entry: 'infinitivo' | 'gerundio') => {
-    appendReverseIndexItems(result, entry, lemma, lemma.conjugation[entry]);
+    appendReverseIndexItems(result, entry, lemma, conjugation[entry]);
   };
 
   appendSimple('infinitivo');
@@ -232,7 +255,7 @@ function extractReverseIndexItemsVerb(
       result,
       { type: 'participio', subType: entry },
       lemma,
-      lemma.conjugation.participio?.[entry],
+      conjugation.participio?.[entry],
     );
   };
 
@@ -247,7 +270,7 @@ function extractReverseIndexItemsVerb(
         result,
         { type: entry, subType: subEntry },
         lemma,
-        lemma.conjugation[entry]?.[subEntry],
+        conjugation[entry]?.[subEntry],
       );
     };
 
@@ -263,7 +286,7 @@ function extractReverseIndexItemsVerb(
         result,
         { type: entry, subType: subEntry },
         lemma,
-        lemma.conjugation[entry]?.[subEntry],
+        conjugation[entry]?.[subEntry],
       );
     };
 
@@ -285,6 +308,56 @@ function extractReverseIndexItemsVerb(
 
   appendImperative('imperativoAfirmativo');
   appendImperative('imperativoNegativo');
+
+  return result;
+}
+
+function extractReverseIndexItemsPhrase(
+  lemma: Lemma & WordStructurePhrase<WordVariant>,
+): ReverseIndexItem[] {
+  if (lemma.phrase.kind === 'fixed') {
+    const result: ReverseIndexItem[] = [];
+    appendReverseIndexItems(result, 'simple', lemma, lemma.phrase.standard);
+    return result;
+  }
+
+  return extractReverseIndexItemsConjugation(lemma, lemma.phrase.conjugation);
+}
+
+function extractAliasIndexItems(
+  lemma: Lemma,
+  baseItems: ReverseIndexItem[],
+): ReverseIndexItem[] {
+  const { metadata } = lemma;
+  if (metadata === undefined) return [];
+
+  const occupiedNormalized = new Set(baseItems.map((item) => item.normalized));
+  const result: ReverseIndexItem[] = [];
+
+  const append = (
+    word: string,
+    match: SearchMatch,
+    condition?: string,
+  ): void => {
+    const normalized = normalizeWord(word);
+    if (occupiedNormalized.has(normalized)) return;
+
+    occupiedNormalized.add(normalized);
+    result.push({
+      word,
+      normalized,
+      lemma,
+      inflectionType: 'simple',
+      match,
+      condition,
+    });
+  };
+
+  metadata.aliases?.forEach((alias) => append(alias, 'alias'));
+  metadata.searchAliases?.forEach((alias) => append(alias, 'searchAlias'));
+  metadata.contextualAliases?.forEach((alias) =>
+    append(alias.form, 'contextualAlias', alias.condition),
+  );
 
   return result;
 }

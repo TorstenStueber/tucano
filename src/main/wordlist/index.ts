@@ -1,4 +1,6 @@
-import wordListJson from './wordList.local.json';
+import wordListJson from './dictionary/wordList.json';
+import wordMetadataJson from './dictionary/wordMetadata.json';
+import exampleSentencesJson from './dictionary/exampleSentences.json';
 import {
   FormPronunciation,
   FormPronunciationNode,
@@ -7,6 +9,11 @@ import {
   Pronunciation,
   WordVariant,
 } from '../../shared/dictionary/lemma';
+import {
+  ContextualAlias,
+  WordMetadata,
+  WordUsageNote,
+} from '../../shared/dictionary/metadata';
 
 import {
   Conjugation,
@@ -14,16 +21,20 @@ import {
   ConjugationParticiple,
   ConjugationTime,
   NounDeclination,
+  PhraseStructure,
   WordStructure,
   WordStructureNoun,
+  WordStructurePhrase,
   WordStructurePluralDeterminer,
   WordStructurePluralPronoun,
   WordStructureSimple,
   WordStructureStandardDeclination,
   WordStructureVerb,
+  cloneConjugation,
 } from '../../shared/dictionary/wordStructure';
 import { createSearchStructure } from './search';
 import { ReverseIndexItem } from '../../shared/dictionary';
+import { parseExampleSentences } from './exampleSentenceParser';
 
 type Validator<T> = (value: unknown, debugString: string) => T;
 
@@ -67,6 +78,14 @@ const validateString: Validator<string> = (value, debugString) => {
   return value;
 };
 
+const validateNonEmptyString: Validator<string> = (value, debugString) => {
+  const string = validateString(value, debugString);
+  if (string.trim().length === 0) {
+    throw new Error(`Expected non-empty string at ${debugString}`);
+  }
+  return string;
+};
+
 const validateNumber: Validator<number> = (value, debugString) => {
   if (typeof value !== 'number' || !Number.isInteger(value)) {
     throw new Error(`Expected integer, got ${typeof value} at ${debugString}`);
@@ -83,6 +102,18 @@ const validateArray = <T>(elementValidator: Validator<T>): Validator<T[]> => {
     return value.map((element, index) =>
       elementValidator(element, `${debugString}[${index}]`),
     );
+  };
+};
+
+const validateNonEmptyArray = <T>(
+  elementValidator: Validator<T>,
+): Validator<T[]> => {
+  return (value, debugString) => {
+    const array = validateArray(elementValidator)(value, debugString);
+    if (array.length === 0) {
+      throw new Error(`Expected non-empty array at ${debugString}`);
+    }
+    return array;
   };
 };
 
@@ -267,7 +298,7 @@ const validatePronunciation: Validator<Pronunciation> = (
   if (region !== 'BR') {
     throw new Error(`Unexpected region at ${debugString}.region`);
   }
-  if (source !== 'kaikki' && source !== 'manual') {
+  if (source !== 'kaikki' && source !== 'tinyg2p' && source !== 'manual') {
     throw new Error(`Unexpected source at ${debugString}.source`);
   }
   if (confidence !== 'high' && confidence !== 'medium') {
@@ -322,13 +353,13 @@ const validateGeneratedPronunciation: Validator<GeneratedPronunciation> = (
   if (region !== 'BR') {
     throw new Error(`Unexpected region at ${debugString}.region`);
   }
-  if (source !== 'tinyg2p') {
+  if (source !== 'kaikki' && source !== 'tinyg2p' && source !== 'manual') {
     throw new Error(`Unexpected source at ${debugString}.source`);
   }
   if (confidence !== 'high' && confidence !== 'medium') {
     throw new Error(`Unexpected confidence at ${debugString}.confidence`);
   }
-  if (origin !== 'machine') {
+  if (origin !== 'machine' && origin !== 'manual') {
     throw new Error(`Unexpected origin at ${debugString}.origin`);
   }
 
@@ -340,6 +371,37 @@ const validateGeneratedPronunciation: Validator<GeneratedPronunciation> = (
     confidence,
     origin,
   };
+};
+
+const validateVariantPronunciation: Validator<Record<string, string>> = (
+  value,
+  debugString,
+) => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`Expected object at ${debugString}`);
+  }
+
+  const result: Record<string, string> = {};
+  for (const [form, pronunciation] of Object.entries(value)) {
+    if (form.trim().length === 0) {
+      throw new Error(`Expected non-empty variant form at ${debugString}`);
+    }
+    if (typeof pronunciation !== 'string') {
+      throw new Error(
+        `Expected pronunciation string at ${debugString}.${form}`,
+      );
+    }
+    if (
+      pronunciation.length < 2 ||
+      !pronunciation.startsWith('/') ||
+      !pronunciation.endsWith('/')
+    ) {
+      throw new Error(`Invalid variant IPA at ${debugString}.${form}`);
+    }
+    result[form] = pronunciation;
+  }
+
+  return result;
 };
 
 const FORM_PRONUNCIATION_METADATA_KEYS = new Set([
@@ -596,8 +658,176 @@ const validateStructureVerb: Validator<WordStructureVerb<WordVariant>> = (
   };
 };
 
+const validatePhraseStructure = (
+  word: string,
+): Validator<PhraseStructure<WordVariant>> => {
+  return (value, debugString) => {
+    const kind = validateString(
+      getElement(value, 'kind', debugString),
+      `${debugString}.kind`,
+    );
+
+    if (kind === 'fixed') {
+      return {
+        kind,
+        text: validateNonEmptyString(
+          getElement(value, 'text', debugString),
+          `${debugString}.text`,
+        ),
+        standard: word,
+      };
+    }
+
+    if (kind === 'verbal') {
+      return {
+        kind,
+        verbWordId: validateNumber(
+          getElement(value, 'verbWordId', debugString),
+          `${debugString}.verbWordId`,
+        ),
+        suffix: validateNonEmptyString(
+          getElement(value, 'suffix', debugString),
+          `${debugString}.suffix`,
+        ),
+        separator: validateString(
+          getElement(value, 'separator', debugString),
+          `${debugString}.separator`,
+        ),
+        conjugation: { conjugationForm: '' },
+      };
+    }
+
+    throw new Error(`Unexpected value at ${debugString}.kind`);
+  };
+};
+
+const validateWordStructurePhrase = (
+  word: string,
+): Validator<WordStructurePhrase<WordVariant>> => {
+  return (value, debugString) => {
+    const type = getElement(value, 'type', debugString);
+    if (type !== 'phrase') {
+      throw new Error(`Unexpected value at ${debugString}.type`);
+    }
+
+    return {
+      type,
+      phrase: validatePhraseStructure(word)(
+        getElement(value, 'phrase', debugString),
+        `${debugString}.phrase`,
+      ),
+    };
+  };
+};
+
+const validateContextualAlias: Validator<ContextualAlias> = (
+  value,
+  debugString,
+) => {
+  return {
+    form: validateNonEmptyString(
+      getElement(value, 'form', debugString),
+      `${debugString}.form`,
+    ),
+    condition: validateNonEmptyString(
+      getElement(value, 'condition', debugString),
+      `${debugString}.condition`,
+    ),
+  };
+};
+
+const validateWordUsageNote: Validator<WordUsageNote> = (
+  value,
+  debugString,
+) => {
+  return {
+    usage: validateNonEmptyString(
+      getElement(value, 'usage', debugString),
+      `${debugString}.usage`,
+    ),
+    en: validateNonEmptyString(
+      getElement(value, 'en', debugString),
+      `${debugString}.en`,
+    ),
+    de: validateNonEmptyString(
+      getElement(value, 'de', debugString),
+      `${debugString}.de`,
+    ),
+  };
+};
+
+const validateWordMetadataEntry: Validator<WordMetadata> = (
+  value,
+  debugString,
+) => {
+  const wordId = validateNumber(
+    getElement(value, 'wordId', debugString),
+    `${debugString}.wordId`,
+  );
+  if (wordId < 1) {
+    throw new Error(`Invalid wordId at ${debugString}.wordId`);
+  }
+
+  const metadata: WordMetadata = { wordId };
+
+  const aliases = getElement(value, 'aliases', debugString);
+  if (aliases !== undefined) {
+    metadata.aliases = validateArray(validateNonEmptyString)(
+      aliases,
+      `${debugString}.aliases`,
+    );
+  }
+
+  const searchAliases = getElement(value, 'searchAliases', debugString);
+  if (searchAliases !== undefined) {
+    metadata.searchAliases = validateArray(validateNonEmptyString)(
+      searchAliases,
+      `${debugString}.searchAliases`,
+    );
+  }
+
+  const contextualAliases = getElement(value, 'contextualAliases', debugString);
+  if (contextualAliases !== undefined) {
+    metadata.contextualAliases = validateArray(validateContextualAlias)(
+      contextualAliases,
+      `${debugString}.contextualAliases`,
+    );
+  }
+
+  const otherReadingIds = getElement(value, 'otherReadingIds', debugString);
+  if (otherReadingIds !== undefined) {
+    metadata.otherReadingIds = validateArray(validateNumber)(
+      otherReadingIds,
+      `${debugString}.otherReadingIds`,
+    );
+  }
+
+  const usageReferenceIds = getElement(value, 'usageReferenceIds', debugString);
+  if (usageReferenceIds !== undefined) {
+    metadata.usageReferenceIds = validateArray(validateNumber)(
+      usageReferenceIds,
+      `${debugString}.usageReferenceIds`,
+    );
+  }
+
+  const usageNotes = getElement(value, 'usageNotes', debugString);
+  if (usageNotes !== undefined) {
+    metadata.usageNotes = validateArray(validateWordUsageNote)(
+      usageNotes,
+      `${debugString}.usageNotes`,
+    );
+  }
+
+  const guidance = getElement(value, 'guidance', debugString);
+  if (guidance !== undefined) {
+    metadata.guidance = validateString(guidance, `${debugString}.guidance`);
+  }
+
+  return metadata;
+};
+
 const validateLemma: Validator<Lemma> = (value, debugString) => {
-  const word = validateString(
+  const word = validateNonEmptyString(
     getElement(value, 'word', debugString),
     `${debugString}.word`,
   );
@@ -612,6 +842,11 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
     debugString,
   );
   const formPronunciation = getElement(value, 'formPronunciation', debugString);
+  const variantPronunciation = getElement(
+    value,
+    'variantPronunciation',
+    debugString,
+  );
   const type = getElement(value, 'type', debugString);
 
   let wordStructure: WordStructure<WordVariant>;
@@ -647,6 +882,9 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
     case 'pluralDeterminer':
       wordStructure = validateWordStructurePluralDeterminer(value, debugString);
       break;
+    case 'phrase':
+      wordStructure = validateWordStructurePhrase(word)(value, debugString);
+      break;
     default:
       throw new Error(`Unexpected value at ${debugString}.type`);
   }
@@ -660,11 +898,14 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
   return {
     word,
     wordId: validateNumber(wordId, `${debugString}.wordId`),
-    german: validateOptional(validateArray(validateString))(
+    german: validateNonEmptyArray(validateString)(
       german,
       `${debugString}.german`,
     ),
-    english: validateArray(validateString)(english, `${debugString}.english`),
+    english: validateNonEmptyArray(validateString)(
+      english,
+      `${debugString}.english`,
+    ),
     pronunciation: validateOptional(validatePronunciation)(
       pronunciation,
       `${debugString}.pronunciation`,
@@ -677,26 +918,138 @@ const validateLemma: Validator<Lemma> = (value, debugString) => {
       formPronunciation,
       `${debugString}.formPronunciation`,
     ),
+    variantPronunciation: validateOptional(validateVariantPronunciation)(
+      variantPronunciation,
+      `${debugString}.variantPronunciation`,
+    ),
     ...wordStructure,
   };
 };
 
+function validateWordIds(words: Lemma[]): void {
+  words.forEach((word, index) => {
+    const expectedWordId = index + 1;
+    if (word.wordId !== expectedWordId) {
+      throw new Error(
+        `Expected word id ${expectedWordId} at word list index ${index}, got ${word.wordId}`,
+      );
+    }
+  });
+}
+
+function attachMetadata(words: Lemma[], metadataList: WordMetadata[]): void {
+  const wordIds = new Set(words.map((word) => word.wordId));
+  const metadataById = new Map<number, WordMetadata>();
+  for (const metadata of metadataList) {
+    if (!wordIds.has(metadata.wordId)) {
+      throw new Error(
+        `Word metadata references missing word ${metadata.wordId}`,
+      );
+    }
+    if (metadataById.has(metadata.wordId)) {
+      throw new Error(`Duplicate word metadata for word ${metadata.wordId}`);
+    }
+    metadataById.set(metadata.wordId, metadata);
+
+    for (const reference of metadata.otherReadingIds ?? []) {
+      if (!wordIds.has(reference)) {
+        throw new Error(
+          `Word metadata ${metadata.wordId} references missing other reading ${reference}`,
+        );
+      }
+    }
+    for (const reference of metadata.usageReferenceIds ?? []) {
+      if (!wordIds.has(reference)) {
+        throw new Error(
+          `Word metadata ${metadata.wordId} references missing usage word ${reference}`,
+        );
+      }
+    }
+  }
+
+  words.forEach((word) => {
+    word.metadata = metadataById.get(word.wordId);
+  });
+}
+
+function resolvePhraseReferences(words: Lemma[]): void {
+  const wordsById = new Map(words.map((word) => [word.wordId, word]));
+
+  for (const word of words) {
+    if (word.type === 'phrase' && word.phrase.kind === 'verbal') {
+      const verb = wordsById.get(word.phrase.verbWordId);
+      if (verb === undefined) {
+        throw new Error(
+          `Phrase ${word.wordId} references missing verb ${word.phrase.verbWordId}`,
+        );
+      }
+      if (verb.type !== 'verb') {
+        throw new Error(
+          `Phrase ${word.wordId} references non-verb word ${word.phrase.verbWordId}`,
+        );
+      }
+
+      const { separator, suffix } = word.phrase;
+      word.phrase.conjugation = cloneConjugation(verb.conjugation, (form) =>
+        typeof form === 'string'
+          ? `${form}${separator}${suffix}`
+          : form.map((variant) => `${variant}${separator}${suffix}`),
+      );
+    }
+  }
+}
+
+interface WordListLoadResult {
+  wordList: Lemma[];
+  index: ReverseIndexItem[];
+  error?: string;
+}
+
 // eslint-disable-next-line @typescript-eslint/require-await
-async function initializeWordList() {
+async function initializeWordList(): Promise<WordListLoadResult> {
   const wordList: unknown = wordListJson;
+  const wordMetadata: unknown = wordMetadataJson;
 
   try {
     const validatedWordList = validateArray(validateLemma)(
       wordList,
       'wordList',
     );
+    validateWordIds(validatedWordList);
+
+    const validatedMetadata = validateArray(validateWordMetadataEntry)(
+      wordMetadata,
+      'wordMetadata',
+    );
+    attachMetadata(validatedWordList, validatedMetadata);
+    resolvePhraseReferences(validatedWordList);
+
+    try {
+      const examples = parseExampleSentences(
+        exampleSentencesJson,
+        validatedWordList.length,
+      );
+
+      for (const word of validatedWordList) {
+        const sentences = examples.get(word.wordId);
+        if (sentences !== undefined) {
+          word.examples = sentences;
+        }
+      }
+    } catch (error) {
+      console.error('Error while validating example sentences', error);
+    }
 
     const index = createSearchStructure(validatedWordList);
 
     return { wordList: validatedWordList, index };
   } catch (error) {
     console.error('Error while validating word list', error);
-    return { wordList: [], index: [] };
+    return {
+      wordList: [],
+      index: [],
+      error: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
@@ -710,4 +1063,9 @@ export async function getWordList(): Promise<Lemma[]> {
 export async function getIndex(): Promise<ReverseIndexItem[]> {
   const wordListAndIndex = await wordListAndIndexPromise;
   return wordListAndIndex.index;
+}
+
+export async function getWordListLoadError(): Promise<string | undefined> {
+  const wordListAndIndex = await wordListAndIndexPromise;
+  return wordListAndIndex.error;
 }

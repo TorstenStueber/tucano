@@ -50,22 +50,23 @@ const useUnit = () => {
     })().catch(console.error);
   }, []);
 
-  const submitAnswer = useCallback((answer: string) => {
-    (async () => {
-      const {
-        correctAnswers,
-        isCorrect,
-        newCurrentUnit,
-        newCurrentAnswers,
-        givenAnswer,
-      } = await makeIpcCall('submitAnswer', answer);
+  const submitAnswer = useCallback(async (answer: string) => {
+    const result = await makeIpcCall('submitAnswer', answer);
+    const {
+      correctAnswers,
+      isCorrect,
+      newCurrentUnit,
+      newCurrentAnswers,
+      givenAnswer,
+    } = result;
 
-      setCurrentUnit(newCurrentUnit);
-      setCurrentAnswers(newCurrentAnswers);
-      setPreviousAnswerWasCorrect(isCorrect);
-      setPreviousGivenAnswer(givenAnswer);
-      setCorrectPreviousAnswer(correctAnswers);
-    })().catch(console.error);
+    setCurrentUnit(newCurrentUnit);
+    setCurrentAnswers(newCurrentAnswers);
+    setPreviousAnswerWasCorrect(isCorrect);
+    setPreviousGivenAnswer(givenAnswer);
+    setCorrectPreviousAnswer(correctAnswers);
+
+    return result;
   }, []);
 
   const undoAnswer = useCallback(() => {

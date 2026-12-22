@@ -8,6 +8,8 @@ export function describeWordType(lemma: Lemma): string {
         : 'Noun';
     case 'verb':
       return 'Verb';
+    case 'phrase':
+      return 'Phrase';
     case 'preposition':
       return 'Preposition';
     case 'conjunction':

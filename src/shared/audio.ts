@@ -1,4 +1,5 @@
 import { Lemma, WordId } from './dictionary/lemma';
+import { WordQuestions } from './questions';
 
 export interface AudioClipRequest {
   wordId: WordId;
@@ -58,11 +59,16 @@ function resolveTtsIpa(ipa: string): string {
   return ipa.replace(/[()]/g, '');
 }
 
-export function resolveAudioTarget(
+interface ResolvedAudioSlot {
+  ttsText: string;
+  ipa: string | undefined;
+}
+
+function resolveAudioSlot(
   lemma: Lemma,
   slot: string,
   variant: number,
-): AudioTarget {
+): ResolvedAudioSlot {
   if (!Number.isInteger(variant) || variant < 0) {
     throw new Error(`Invalid audio variant: ${variant}`);
   }
@@ -75,7 +81,22 @@ export function resolveAudioTarget(
     const ipa = getHeadwordIpa(lemma);
     return {
       ttsText: ipa !== undefined ? resolveTtsIpa(ipa) : lemma.word,
+      ipa,
     };
+  }
+
+  if (slot.startsWith('variantPronunciation.')) {
+    if (variant !== 0) {
+      throw new Error('The variant pronunciation only has one form.');
+    }
+
+    const form = slot.slice('variantPronunciation.'.length);
+    const ipa = lemma.variantPronunciation?.[form];
+    if (ipa === undefined || ipa.trim().length === 0) {
+      throw new Error(`No variant pronunciation for ${form}.`);
+    }
+
+    return { ttsText: resolveTtsIpa(ipa.trim()), ipa };
   }
 
   if (!SLOT_PATTERN.test(slot)) {
@@ -107,15 +128,90 @@ export function resolveAudioTarget(
     : [formPronunciation];
   const formIpa = pronunciationVariations[variant];
   if (typeof formIpa === 'string' && formIpa.trim().length > 0) {
-    return { ttsText: resolveTtsIpa(formIpa.trim()) };
+    const ipa = formIpa.trim();
+    return { ttsText: resolveTtsIpa(ipa), ipa };
   }
 
   if (ttsText === lemma.word) {
     const ipa = getHeadwordIpa(lemma);
     if (ipa !== undefined) {
-      return { ttsText: resolveTtsIpa(ipa) };
+      return { ttsText: resolveTtsIpa(ipa), ipa };
     }
   }
 
-  return { ttsText };
+  return { ttsText, ipa: undefined };
+}
+
+export function resolveAudioTarget(
+  lemma: Lemma,
+  slot: string,
+  variant: number,
+): AudioTarget {
+  return { ttsText: resolveAudioSlot(lemma, slot, variant).ttsText };
+}
+
+export function resolveAudioIpa(
+  lemma: Lemma,
+  slot: string,
+  variant: number,
+): string | undefined {
+  return resolveAudioSlot(lemma, slot, variant).ipa;
+}
+
+export function resolveQuestionAudioSlot(
+  lemma: Lemma,
+  questions: WordQuestions,
+  questionIndex: number,
+): string | undefined {
+  switch (questions.type) {
+    case 'simpleQuestion':
+      if (lemma.type === 'phrase' && lemma.phrase.kind === 'fixed') {
+        return 'head';
+      }
+      return 'standard';
+
+    case 'singleGenderNounQuestion': {
+      const question = questions.questions[questionIndex];
+      if (question === undefined || lemma.type !== 'noun') {
+        return undefined;
+      }
+
+      switch (lemma.declination.gender) {
+        case 'male':
+          return question === 'singular'
+            ? 'declination.maleSingular'
+            : 'declination.malePlural';
+        case 'female':
+          return question === 'singular'
+            ? 'declination.femaleSingular'
+            : 'declination.femalePlural';
+        default:
+          return undefined;
+      }
+    }
+
+    case 'declinationQuestion': {
+      const question = questions.questions[questionIndex];
+      if (question === undefined) return undefined;
+      return lemma.type === 'noun' ? `declination.${question}` : question;
+    }
+
+    case 'verbQuestion': {
+      const question = questions.questions[questionIndex];
+      if (question === undefined) return undefined;
+      const root =
+        lemma.type === 'phrase' ? 'phrase.conjugation' : 'conjugation';
+      if (typeof question === 'string') {
+        return question === 'infinitivo'
+          ? `${root}.infinitivo`
+          : `${root}.gerundio`;
+      }
+      if (question.type === 'participio') {
+        return `${root}.participio.${question.subType}`;
+      }
+      return `${root}.${question.type}.${question.subType}`;
+    }
+  }
+
+  return undefined;
 }

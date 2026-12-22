@@ -28,10 +28,6 @@ npm-debug.log.*
 *.sass.d.ts
 *.scss.d.ts
 
-# Licensed dictionary data. Download it from the private
-# portugueseDictionaryCreator GitHub release and place it here.
-/src/main/wordlist/wordList.local.json
-
 # Local-only audio backups/archives. The active cache in data/audio is
 # intentionally tracked so the app can play all pre-generated clips.
 /data/audio-*/
@@ -41,3 +37,6 @@ npm-debug.log.*
 .env.*
 !.env.example
 ibm-tts-standard.json
+
+# Local pre-migration backup of word-list-keyed data.
+/.wordlist-migration-backups/

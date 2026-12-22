@@ -1,5 +1,10 @@
 let currentAudio: HTMLAudioElement | undefined;
 
+export function stopAudioPlayback(): void {
+  currentAudio?.pause();
+  currentAudio = undefined;
+}
+
 export async function playAudioDataUrl(dataUrl: string): Promise<void> {
   currentAudio?.pause();
 

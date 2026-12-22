@@ -1,0 +1,1217 @@
+[
+  {
+    "wordId": 34,
+    "contextualAliases": [
+      {
+        "form": "uma",
+        "condition": "Feminine numeral agreeing with a feminine noun."
+      }
+    ]
+  },
+  {
+    "wordId": 35,
+    "contextualAliases": [
+      {
+        "form": "obrigada",
+        "condition": "For a speaker using feminine agreement."
+      }
+    ]
+  },
+  {
+    "wordId": 69,
+    "searchAliases": [
+      "dous"
+    ],
+    "contextualAliases": [
+      {
+        "form": "duas",
+        "condition": "Feminine numeral for feminine referents."
+      }
+    ]
+  },
+  {
+    "wordId": 74,
+    "guidance": "Comparative or causal conjunction."
+  },
+  {
+    "wordId": 108,
+    "guidance": "Introduces a temporal subordinate clause."
+  },
+  {
+    "wordId": 154,
+    "searchAliases": [
+      "estória"
+    ]
+  },
+  {
+    "wordId": 158,
+    "guidance": "Standalone affirmative response."
+  },
+  {
+    "wordId": 209,
+    "otherReadingIds": [
+      1214
+    ]
+  },
+  {
+    "wordId": 228,
+    "searchAliases": [
+      "presentar"
+    ],
+    "guidance": "Presentar is rare in contemporary Brazilian Portuguese."
+  },
+  {
+    "wordId": 239,
+    "guidance": "Use invariant matado with ter or haver. In the passive, morto agrees with the subject."
+  },
+  {
+    "wordId": 281,
+    "searchAliases": [
+      "facto"
+    ]
+  },
+  {
+    "wordId": 310,
+    "guidance": "The device noun has a separate adjectival reading."
+  },
+  {
+    "wordId": 350,
+    "guidance": "The object clitic can take the forms lo, la, no or na depending on the preceding verb."
+  },
+  {
+    "wordId": 410,
+    "guidance": "The adverb remains invariant in meio cansada."
+  },
+  {
+    "wordId": 435,
+    "otherReadingIds": [
+      3083
+    ]
+  },
+  {
+    "wordId": 462,
+    "otherReadingIds": [
+      3563
+    ]
+  },
+  {
+    "wordId": 562,
+    "guidance": "In os demais, the expression means the others."
+  },
+  {
+    "wordId": 579,
+    "usageNotes": [
+      {
+        "usage": "agreement",
+        "en": "third (feminine ordinal)",
+        "de": "dritte"
+      }
+    ]
+  },
+  {
+    "wordId": 718,
+    "searchAliases": [
+      "factor"
+    ]
+  },
+  {
+    "wordId": 724,
+    "usageReferenceIds": [
+      1567
+    ],
+    "guidance": "Traditional term. In current usage prefer indígena or the specific people’s name."
+  },
+  {
+    "wordId": 756,
+    "otherReadingIds": [
+      5321
+    ]
+  },
+  {
+    "wordId": 757,
+    "usageNotes": [
+      {
+        "usage": "adverb",
+        "en": "accordingly",
+        "de": "dementsprechend"
+      }
+    ]
+  },
+  {
+    "wordId": 775,
+    "otherReadingIds": [
+      5385
+    ]
+  },
+  {
+    "wordId": 980,
+    "guidance": "Agrees in number in bastantes pessoas."
+  },
+  {
+    "wordId": 1214,
+    "aliases": [
+      "fôrma"
+    ],
+    "otherReadingIds": [
+      209
+    ]
+  },
+  {
+    "wordId": 1240,
+    "guidance": "The spoon noun has an open stressed e."
+  },
+  {
+    "wordId": 1401,
+    "otherReadingIds": [
+      4850
+    ]
+  },
+  {
+    "wordId": 1427,
+    "otherReadingIds": [
+      1578,
+      8313
+    ]
+  },
+  {
+    "wordId": 1480,
+    "otherReadingIds": [
+      3768
+    ]
+  },
+  {
+    "wordId": 1550,
+    "guidance": "Often used in comprovante de pagamento."
+  },
+  {
+    "wordId": 1578,
+    "otherReadingIds": [
+      1427,
+      8313
+    ]
+  },
+  {
+    "wordId": 1684,
+    "otherReadingIds": [
+      1803
+    ]
+  },
+  {
+    "wordId": 1803,
+    "otherReadingIds": [
+      1684
+    ]
+  },
+  {
+    "wordId": 2008,
+    "searchAliases": [
+      "betão"
+    ]
+  },
+  {
+    "wordId": 2038,
+    "searchAliases": [
+      "contracto"
+    ]
+  },
+  {
+    "wordId": 2164,
+    "otherReadingIds": [
+      4328
+    ]
+  },
+  {
+    "wordId": 2420,
+    "guidance": "Exclamation of frustration."
+  },
+  {
+    "wordId": 2570,
+    "guidance": "Expresses an inference."
+  },
+  {
+    "wordId": 2597,
+    "usageNotes": [
+      {
+        "usage": "noun",
+        "en": "native of a place",
+        "de": "Einheimischer | Einheimische"
+      }
+    ]
+  },
+  {
+    "wordId": 2678,
+    "searchAliases": [
+      "record"
+    ]
+  },
+  {
+    "wordId": 2767,
+    "otherReadingIds": [
+      14764
+    ]
+  },
+  {
+    "wordId": 2839,
+    "searchAliases": [
+      "pós"
+    ],
+    "guidance": "In informal educational contexts, pós can stand for pós-graduação."
+  },
+  {
+    "wordId": 2973,
+    "guidance": "Use negra and negras for people. The color noun is masculine."
+  },
+  {
+    "wordId": 2978,
+    "searchAliases": [
+      "lector"
+    ]
+  },
+  {
+    "wordId": 3018,
+    "aliases": [
+      "diabete"
+    ],
+    "guidance": "Also used in diabetes melito."
+  },
+  {
+    "wordId": 3028,
+    "otherReadingIds": [
+      7360
+    ]
+  },
+  {
+    "wordId": 3083,
+    "otherReadingIds": [
+      435
+    ]
+  },
+  {
+    "wordId": 3179,
+    "otherReadingIds": [
+      3374
+    ]
+  },
+  {
+    "wordId": 3365,
+    "searchAliases": [
+      "chic"
+    ]
+  },
+  {
+    "wordId": 3374,
+    "otherReadingIds": [
+      3179
+    ]
+  },
+  {
+    "wordId": 3393,
+    "usageReferenceIds": [
+      23
+    ]
+  },
+  {
+    "wordId": 3513,
+    "searchAliases": [
+      "hormona"
+    ]
+  },
+  {
+    "wordId": 3563,
+    "otherReadingIds": [
+      462
+    ]
+  },
+  {
+    "wordId": 3648,
+    "guidance": "Informal expression of surprise."
+  },
+  {
+    "wordId": 3691,
+    "usageNotes": [
+      {
+        "usage": "noun",
+        "en": "healthy person",
+        "de": "gesunder Mensch"
+      }
+    ]
+  },
+  {
+    "wordId": 3768,
+    "otherReadingIds": [
+      1480
+    ]
+  },
+  {
+    "wordId": 3850,
+    "otherReadingIds": [
+      4299
+    ]
+  },
+  {
+    "wordId": 3864,
+    "guidance": "Used in saber de cor and aprender de cor."
+  },
+  {
+    "wordId": 3968,
+    "guidance": "A cerca refers to a fence."
+  },
+  {
+    "wordId": 4179,
+    "searchAliases": [
+      "tiroide"
+    ]
+  },
+  {
+    "wordId": 4214,
+    "aliases": [
+      "quatorze"
+    ]
+  },
+  {
+    "wordId": 4242,
+    "contextualAliases": [
+      {
+        "form": "duzentas",
+        "condition": "Feminine agreement for two hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 4299,
+    "otherReadingIds": [
+      3850
+    ]
+  },
+  {
+    "wordId": 4328,
+    "otherReadingIds": [
+      2164
+    ]
+  },
+  {
+    "wordId": 4332,
+    "contextualAliases": [
+      {
+        "form": "quinhentas",
+        "condition": "Feminine agreement for five hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 4370,
+    "aliases": [
+      "abdome"
+    ]
+  },
+  {
+    "wordId": 4429,
+    "searchAliases": [
+      "stressar"
+    ]
+  },
+  {
+    "wordId": 4455,
+    "aliases": [
+      "camionete"
+    ]
+  },
+  {
+    "wordId": 4692,
+    "aliases": [
+      "quota"
+    ]
+  },
+  {
+    "wordId": 4718,
+    "searchAliases": [
+      "extracto"
+    ]
+  },
+  {
+    "wordId": 4850,
+    "otherReadingIds": [
+      1401
+    ]
+  },
+  {
+    "wordId": 4893,
+    "guidance": "A cabra means a goat. O cabra means a guy in regional Brazilian usage."
+  },
+  {
+    "wordId": 5082,
+    "guidance": "Use Touro with a capital T for the zodiac sign or constellation.",
+    "searchAliases": [
+      "tauro"
+    ]
+  },
+  {
+    "wordId": 5268,
+    "searchAliases": [
+      "puré"
+    ]
+  },
+  {
+    "wordId": 5321,
+    "otherReadingIds": [
+      756
+    ]
+  },
+  {
+    "wordId": 5354,
+    "contextualAliases": [
+      {
+        "form": "trezentas",
+        "condition": "Feminine agreement for three hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 5385,
+    "otherReadingIds": [
+      775
+    ]
+  },
+  {
+    "wordId": 5530,
+    "otherReadingIds": [
+      5957
+    ]
+  },
+  {
+    "wordId": 5535,
+    "aliases": [
+      "conceptual"
+    ]
+  },
+  {
+    "wordId": 5645,
+    "otherReadingIds": [
+      6164,
+      7579
+    ]
+  },
+  {
+    "wordId": 5762,
+    "otherReadingIds": [
+      7207
+    ]
+  },
+  {
+    "wordId": 5786,
+    "guidance": "Both articles occur in Brazil. The copy is often uma xerox."
+  },
+  {
+    "wordId": 5807,
+    "aliases": [
+      "vitrina"
+    ]
+  },
+  {
+    "wordId": 5855,
+    "otherReadingIds": [
+      19573
+    ]
+  },
+  {
+    "wordId": 5900,
+    "guidance": "Often used in o percentual de desconto."
+  },
+  {
+    "wordId": 5908,
+    "otherReadingIds": [
+      19584
+    ]
+  },
+  {
+    "wordId": 5957,
+    "otherReadingIds": [
+      5530
+    ]
+  },
+  {
+    "wordId": 5960,
+    "searchAliases": [
+      "clip"
+    ]
+  },
+  {
+    "wordId": 5997,
+    "searchAliases": [
+      "container"
+    ]
+  },
+  {
+    "wordId": 6110,
+    "searchAliases": [
+      "espécimen"
+    ]
+  },
+  {
+    "wordId": 6115,
+    "searchAliases": [
+      "tiroide"
+    ]
+  },
+  {
+    "wordId": 6164,
+    "otherReadingIds": [
+      5645,
+      7579
+    ]
+  },
+  {
+    "wordId": 6198,
+    "searchAliases": [
+      "cromossoma"
+    ]
+  },
+  {
+    "wordId": 6237,
+    "guidance": "Wholesale trade is singular in no atacado."
+  },
+  {
+    "wordId": 6313,
+    "searchAliases": [
+      "quorum"
+    ]
+  },
+  {
+    "wordId": 6390,
+    "otherReadingIds": [
+      6896
+    ]
+  },
+  {
+    "wordId": 6392,
+    "searchAliases": [
+      "surf"
+    ]
+  },
+  {
+    "wordId": 6439,
+    "guidance": "Listrado means striped. Listado can also mean listed."
+  },
+  {
+    "wordId": 6641,
+    "searchAliases": [
+      "drink"
+    ]
+  },
+  {
+    "wordId": 6730,
+    "searchAliases": [
+      "poster"
+    ]
+  },
+  {
+    "wordId": 6896,
+    "otherReadingIds": [
+      6390
+    ]
+  },
+  {
+    "wordId": 6923,
+    "otherReadingIds": [
+      15452
+    ]
+  },
+  {
+    "wordId": 6943,
+    "otherReadingIds": [
+      19430
+    ]
+  },
+  {
+    "wordId": 7000,
+    "otherReadingIds": [
+      8838
+    ]
+  },
+  {
+    "wordId": 7139,
+    "otherReadingIds": [
+      19583
+    ]
+  },
+  {
+    "wordId": 7207,
+    "otherReadingIds": [
+      5762
+    ]
+  },
+  {
+    "wordId": 7223,
+    "searchAliases": [
+      "atelier"
+    ]
+  },
+  {
+    "wordId": 7283,
+    "searchAliases": [
+      "biopsia"
+    ]
+  },
+  {
+    "wordId": 7360,
+    "otherReadingIds": [
+      3028
+    ]
+  },
+  {
+    "wordId": 7374,
+    "otherReadingIds": [
+      9271
+    ]
+  },
+  {
+    "wordId": 7431,
+    "searchAliases": [
+      "gérmen"
+    ]
+  },
+  {
+    "wordId": 7471,
+    "contextualAliases": [
+      {
+        "form": "quatrocentas",
+        "condition": "Feminine agreement for four hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 7555,
+    "searchAliases": [
+      "stress"
+    ]
+  },
+  {
+    "wordId": 7579,
+    "otherReadingIds": [
+      5645,
+      6164
+    ]
+  },
+  {
+    "wordId": 7867,
+    "searchAliases": [
+      "ring"
+    ]
+  },
+  {
+    "wordId": 8027,
+    "searchAliases": [
+      "toxidade"
+    ]
+  },
+  {
+    "wordId": 8313,
+    "otherReadingIds": [
+      1427,
+      1578
+    ]
+  },
+  {
+    "wordId": 8647,
+    "contextualAliases": [
+      {
+        "form": "oitocentas",
+        "condition": "Feminine agreement for eight hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 8719,
+    "guidance": "Paper as a material is singular in folha de sulfite."
+  },
+  {
+    "wordId": 8808,
+    "aliases": [
+      "veredicto"
+    ]
+  },
+  {
+    "wordId": 8816,
+    "searchAliases": [
+      "trasbordamento"
+    ]
+  },
+  {
+    "wordId": 8838,
+    "otherReadingIds": [
+      7000
+    ]
+  },
+  {
+    "wordId": 8926,
+    "searchAliases": [
+      "elétrodo"
+    ]
+  },
+  {
+    "wordId": 8950,
+    "contextualAliases": [
+      {
+        "form": "seiscentas",
+        "condition": "Feminine agreement for six hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 9030,
+    "searchAliases": [
+      "optimizar"
+    ]
+  },
+  {
+    "wordId": 9232,
+    "searchAliases": [
+      "stand"
+    ]
+  },
+  {
+    "wordId": 9271,
+    "otherReadingIds": [
+      7374
+    ]
+  },
+  {
+    "wordId": 9527,
+    "searchAliases": [
+      "cowboy"
+    ]
+  },
+  {
+    "wordId": 10036,
+    "otherReadingIds": [
+      19585
+    ],
+    "guidance": "A besta for an animal. Um besta or uma besta for a foolish person. The crossbow has a different vowel."
+  },
+  {
+    "wordId": 10191,
+    "aliases": [
+      "espinal"
+    ]
+  },
+  {
+    "wordId": 10329,
+    "searchAliases": [
+      "soalho"
+    ]
+  },
+  {
+    "wordId": 10356,
+    "aliases": [
+      "nuança"
+    ]
+  },
+  {
+    "wordId": 10546,
+    "searchAliases": [
+      "sedan"
+    ]
+  },
+  {
+    "wordId": 10680,
+    "aliases": [
+      "braile"
+    ]
+  },
+  {
+    "wordId": 10769,
+    "guidance": "A pracinha for a small square. O pracinha for a Brazilian soldier in World War II."
+  },
+  {
+    "wordId": 10878,
+    "aliases": [
+      "intersecção"
+    ]
+  },
+  {
+    "wordId": 10952,
+    "searchAliases": [
+      "céptico"
+    ]
+  },
+  {
+    "wordId": 11324,
+    "searchAliases": [
+      "para-quedas"
+    ]
+  },
+  {
+    "wordId": 11458,
+    "searchAliases": [
+      "premer"
+    ]
+  },
+  {
+    "wordId": 11526,
+    "searchAliases": [
+      "céptico"
+    ]
+  },
+  {
+    "wordId": 11819,
+    "searchAliases": [
+      "omega"
+    ]
+  },
+  {
+    "wordId": 12137,
+    "aliases": [
+      "hidroelétrico"
+    ]
+  },
+  {
+    "wordId": 12275,
+    "contextualAliases": [
+      {
+        "form": "novecentas",
+        "condition": "Feminine agreement for nine hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 12349,
+    "searchAliases": [
+      "má-formação"
+    ]
+  },
+  {
+    "wordId": 12361,
+    "aliases": [
+      "amídala"
+    ]
+  },
+  {
+    "wordId": 12541,
+    "contextualAliases": [
+      {
+        "form": "setecentas",
+        "condition": "Feminine agreement for seven hundred."
+      }
+    ]
+  },
+  {
+    "wordId": 12563,
+    "searchAliases": [
+      "consonante",
+      "consonantes"
+    ],
+    "guidance": "Use consoante for a consonant in Brazilian Portuguese."
+  },
+  {
+    "wordId": 12585,
+    "searchAliases": [
+      "brócoli"
+    ],
+    "guidance": "Both o brócolis and os brócolis occur."
+  },
+  {
+    "wordId": 12994,
+    "guidance": "A curtida is a social media like. Taste is gosto."
+  },
+  {
+    "wordId": 13010,
+    "aliases": [
+      "cânon"
+    ]
+  },
+  {
+    "wordId": 13120,
+    "otherReadingIds": [
+      19486
+    ]
+  },
+  {
+    "wordId": 13179,
+    "searchAliases": [
+      "profiláctico"
+    ]
+  },
+  {
+    "wordId": 13283,
+    "guidance": "In linguistics, significante contrasts with significado."
+  },
+  {
+    "wordId": 13392,
+    "guidance": "The coach is míster (plural místeres). Mister without an accent has a different meaning."
+  },
+  {
+    "wordId": 14052,
+    "contextualAliases": [
+      {
+        "form": "crômio",
+        "condition": "Use crômio only for the chemical element."
+      }
+    ]
+  },
+  {
+    "wordId": 14191,
+    "searchAliases": [
+      "larvar"
+    ]
+  },
+  {
+    "wordId": 14461,
+    "aliases": [
+      "checo"
+    ]
+  },
+  {
+    "wordId": 14764,
+    "otherReadingIds": [
+      2767
+    ]
+  },
+  {
+    "wordId": 14786,
+    "searchAliases": [
+      "táctil"
+    ]
+  },
+  {
+    "wordId": 14937,
+    "searchAliases": [
+      "arranha-céu"
+    ]
+  },
+  {
+    "wordId": 15023,
+    "searchAliases": [
+      "motriz"
+    ]
+  },
+  {
+    "wordId": 15080,
+    "otherReadingIds": [
+      16145
+    ]
+  },
+  {
+    "wordId": 15229,
+    "guidance": "A violeta for the flower. O violeta for the color."
+  },
+  {
+    "wordId": 15367,
+    "guidance": "Véi is a colloquial form of address. Véia is not interchangeable in this usage."
+  },
+  {
+    "wordId": 15452,
+    "otherReadingIds": [
+      6923
+    ]
+  },
+  {
+    "wordId": 15578,
+    "searchAliases": [
+      "encrave"
+    ]
+  },
+  {
+    "wordId": 16145,
+    "otherReadingIds": [
+      15080
+    ]
+  },
+  {
+    "wordId": 16395,
+    "searchAliases": [
+      "derma"
+    ]
+  },
+  {
+    "wordId": 16627,
+    "searchAliases": [
+      "termóstato"
+    ]
+  },
+  {
+    "wordId": 17046,
+    "searchAliases": [
+      "pau-de-arara"
+    ],
+    "guidance": "Use as a label for a person can be derogatory."
+  },
+  {
+    "wordId": 17085,
+    "aliases": [
+      "clarinete"
+    ]
+  },
+  {
+    "wordId": 17442,
+    "otherReadingIds": [
+      19582
+    ]
+  },
+  {
+    "wordId": 17444,
+    "guidance": "Véia is distinct from veia (vein).",
+    "contextualAliases": [
+      {
+        "form": "véia",
+        "condition": "Informal feminine spelling with the accent on é."
+      }
+    ]
+  },
+  {
+    "wordId": 17545,
+    "searchAliases": [
+      "cartoon"
+    ]
+  },
+  {
+    "wordId": 18136,
+    "aliases": [
+      "gastrenterite"
+    ]
+  },
+  {
+    "wordId": 18557,
+    "searchAliases": [
+      "microônibus"
+    ]
+  },
+  {
+    "wordId": 18732,
+    "searchAliases": [
+      "ioruba"
+    ]
+  },
+  {
+    "wordId": 18864,
+    "searchAliases": [
+      "catodo"
+    ]
+  },
+  {
+    "wordId": 18971,
+    "searchAliases": [
+      "ioruba"
+    ]
+  },
+  {
+    "wordId": 19037,
+    "searchAliases": [
+      "ampère"
+    ]
+  },
+  {
+    "wordId": 19085,
+    "searchAliases": [
+      "electromecânico"
+    ]
+  },
+  {
+    "wordId": 19279,
+    "searchAliases": [
+      "ceratina"
+    ]
+  },
+  {
+    "wordId": 19430,
+    "otherReadingIds": [
+      6943
+    ]
+  },
+  {
+    "wordId": 19432,
+    "usageReferenceIds": [
+      1593
+    ],
+    "guidance": "Esporte is the usual Brazilian term."
+  },
+  {
+    "wordId": 19439,
+    "searchAliases": [
+      "matadoiro"
+    ]
+  },
+  {
+    "wordId": 19467,
+    "searchAliases": [
+      "bureau"
+    ]
+  },
+  {
+    "wordId": 19471,
+    "searchAliases": [
+      "tchetcheno"
+    ]
+  },
+  {
+    "wordId": 19486,
+    "otherReadingIds": [
+      13120
+    ]
+  },
+  {
+    "wordId": 19488,
+    "searchAliases": [
+      "milhete"
+    ]
+  },
+  {
+    "wordId": 19515,
+    "searchAliases": [
+      "tchetcheno"
+    ]
+  },
+  {
+    "wordId": 19519,
+    "guidance": "Both triglicérides and triglicerídeos occur in blood test results.",
+    "aliases": [
+      "triglicerídeo"
+    ]
+  },
+  {
+    "wordId": 19531,
+    "searchAliases": [
+      "flectir"
+    ]
+  },
+  {
+    "wordId": 19573,
+    "otherReadingIds": [
+      5855
+    ]
+  },
+  {
+    "wordId": 19582,
+    "otherReadingIds": [
+      17442
+    ]
+  },
+  {
+    "wordId": 19583,
+    "otherReadingIds": [
+      7139
+    ]
+  },
+  {
+    "wordId": 19584,
+    "otherReadingIds": [
+      5908
+    ]
+  },
+  {
+    "wordId": 19585,
+    "otherReadingIds": [
+      10036
+    ]
+  },
+  {
+    "wordId": 19586,
+    "guidance": "In Brazilian modernism, the cultural metaphor is distinct from literal cannibalism."
+  },
+  {
+    "wordId": 19612,
+    "searchAliases": [
+      "carótido"
+    ],
+    "guidance": "Distinguish the adjective carotídeo from the noun carótida."
+  }
+]

@@ -5,14 +5,14 @@ import makeIpcCall from '../helpers/ipcCall';
 import BackgroundSwitch from './BackgroundSwitch';
 import { useBackgroundImageContext } from '../contexts/backgroundImage';
 import { Default } from './pages/Default';
+import { Dictionary } from './pages/Dictionary';
 import Settings from './pages/Settings';
-import { ViewWord } from './pages/ViewWord';
 
-type Page = 'default' | 'viewWord' | 'settings';
+type Page = 'default' | 'dictionary' | 'settings';
 
 const PAGES: { page: Page; label: string }[] = [
   { page: 'default', label: 'Home' },
-  { page: 'viewWord', label: 'Word search' },
+  { page: 'dictionary', label: 'Dictionary' },
   { page: 'settings', label: 'Settings' },
 ];
 
@@ -35,18 +35,30 @@ export default function Main() {
   }, [loadAllStorage]);
 
   let component;
-  switch (page) {
-    case 'default':
-      component = <Default />;
-      break;
+  if (currentUnit) {
+    component = (
+      <>
+        <div className={page === 'default' ? undefined : 'hidden'}>
+          <Default />
+        </div>
+        {page === 'dictionary' && <Dictionary />}
+        {page === 'settings' && <Settings />}
+      </>
+    );
+  } else {
+    switch (page) {
+      case 'default':
+        component = <Default />;
+        break;
 
-    case 'viewWord':
-      component = <ViewWord />;
-      break;
+      case 'dictionary':
+        component = <Dictionary />;
+        break;
 
-    case 'settings':
-      component = <Settings />;
-      break;
+      case 'settings':
+        component = <Settings />;
+        break;
+    }
   }
 
   return (
@@ -65,13 +77,32 @@ export default function Main() {
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              className="rounded-md bg-slate-400 px-3 py-2 text-sm font-semibold transition-colors hover:bg-slate-300"
-              onClick={() => cancelUnit()}
-            >
-              Exit session
-            </button>
+            <div className="flex items-center gap-2">
+              {page === 'default' ? (
+                <button
+                  type="button"
+                  className="rounded-md bg-slate-200/80 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                  onClick={() => setPage('dictionary')}
+                >
+                  Dictionary
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="rounded-md bg-slate-200/80 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                  onClick={() => setPage('default')}
+                >
+                  Back to unit
+                </button>
+              )}
+              <button
+                type="button"
+                className="rounded-md bg-slate-400 px-3 py-2 text-sm font-semibold transition-colors hover:bg-slate-300"
+                onClick={() => cancelUnit()}
+              >
+                Exit session
+              </button>
+            </div>
           </>
         ) : (
           <>

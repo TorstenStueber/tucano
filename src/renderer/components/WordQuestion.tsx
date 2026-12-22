@@ -1,8 +1,19 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { resolveQuestionAudioSlot } from '../../shared/audio';
+import makeIpcCall from '../helpers/ipcCall';
+import { playAudioDataUrl, stopAudioPlayback } from '../helpers/audioPlayback';
 import { useUnitContext } from '../contexts/unit';
+import { useTranslationsContext } from '../contexts/translations';
 import { useUsageContext } from '../contexts/usage';
 import UnitStatistcs from './UnitStatistcs';
+import ExampleSentenceText from './ExampleSentenceText';
 import { describeWordType } from '../helpers/words';
+
+interface PendingAudio {
+  wordId: number;
+  slot: string;
+  variant: number;
+}
 
 export default function WordQuestion() {
   const {
@@ -16,14 +27,24 @@ export default function WordQuestion() {
     undoAnswer,
   } = useUnitContext();
   const { usages } = useUsageContext();
+  const { english: englishOverrides, german: germanOverrides } =
+    useTranslationsContext();
 
   const [input, setInput] = useState<string>('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const [pendingAudio, setPendingAudio] = useState<PendingAudio | undefined>();
+  const audioAttempt = useRef(0);
 
   const currentWord =
     currentUnit?.phase === 'review'
       ? currentUnit.reviewWord
       : currentUnit?.remainingWords[0];
+  const currentWordId = currentWord?.word.wordId;
+
+  useEffect(() => {
+    if (currentWordId === undefined) return;
+    makeIpcCall('touchRecentWord', currentWordId).catch(console.error);
+  }, [currentWordId]);
 
   const wordType = useMemo(() => {
     if (currentWord === undefined) return undefined;
@@ -32,6 +53,18 @@ export default function WordQuestion() {
 
   const usage =
     currentWord === undefined ? undefined : usages[currentWord.word.wordId];
+  const usageNotes =
+    currentWord === undefined
+      ? []
+      : currentWord.word.metadata?.usageNotes ?? [];
+  const translations =
+    currentWord === undefined
+      ? []
+      : currentWord.sourceTranslation === 'english'
+      ? englishOverrides[currentWord.word.wordId] ?? currentWord.word.english
+      : germanOverrides[currentWord.word.wordId] ??
+        currentWord.word.german ??
+        [];
 
   const prettyQuestion = useMemo(() => {
     if (!currentWord) return undefined;
@@ -174,7 +207,7 @@ export default function WordQuestion() {
         break;
 
       case 'simpleQuestion':
-        return 'basic word';
+        return currentWord.word.type === 'phrase' ? 'phrase' : 'basic word';
     }
 
     throw new Error('Unreachable');
@@ -183,10 +216,79 @@ export default function WordQuestion() {
   const handleSubmit = () => {
     const answer = input.trim();
     if (answer.length === 0) return;
-    submitAnswer(answer);
+
+    const audioQuestion =
+      currentWord === undefined
+        ? undefined
+        : {
+            wordId: currentWord.word.wordId,
+            slot: resolveQuestionAudioSlot(
+              currentWord.word,
+              currentWord.questions,
+              currentAnswers?.length ?? 0,
+            ),
+          };
+    audioAttempt.current += 1;
+    const attempt = audioAttempt.current;
+
+    submitAnswer(answer)
+      .then((result) => {
+        if (audioAttempt.current !== attempt) return result;
+        if (audioQuestion?.slot === undefined) {
+          setPendingAudio(undefined);
+          return result;
+        }
+
+        const variant =
+          result.isCorrect && Array.isArray(result.correctAnswers)
+            ? Math.max(0, result.correctAnswers.indexOf(answer))
+            : 0;
+        setPendingAudio({
+          wordId: audioQuestion.wordId,
+          slot: audioQuestion.slot,
+          variant,
+        });
+        return result;
+      })
+      .catch(console.error);
+
     setInput('');
     inputRef.current?.focus();
   };
+
+  const handleUndo = () => {
+    audioAttempt.current += 1;
+    setPendingAudio(undefined);
+    stopAudioPlayback();
+    undoAnswer();
+    inputRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (pendingAudio === undefined) return undefined;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const clip = await makeIpcCall('getAudioClip', {
+          wordId: pendingAudio.wordId,
+          slot: pendingAudio.slot,
+          variant: pendingAudio.variant,
+        });
+        if (!cancelled) {
+          await playAudioDataUrl(clip.dataUrl);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error(error);
+        }
+      }
+    })().catch(console.error);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingAudio]);
 
   if (!currentUnit) return null;
 
@@ -198,29 +300,29 @@ export default function WordQuestion() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col px-4 pt-20">
-      <div className="w-full rounded-md bg-slate-300 bg-opacity-80 p-5 shadow-xl">
-        <div className="mb-4 border-b border-slate-400/50 pb-3">
+      <div className="w-full rounded-md bg-slate-300 bg-opacity-80 p-6 shadow-xl">
+        <div className="mb-5">
           {currentUnit.phase === 'review' ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-baseline justify-between gap-3">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
                 Review
               </span>
-              <span className="rounded-full bg-amber-300/80 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+              <span className="text-sm tabular-nums text-slate-600">
                 {currentUnit.wrongForms.length} remaining
               </span>
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-baseline justify-between gap-3">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
                   Session progress
                 </span>
-                <span className="text-sm font-medium tabular-nums text-slate-700">
-                  {completed}/{currentUnit.noOfWords} words completed
+                <span className="text-sm tabular-nums text-slate-600">
+                  {completed} of {currentUnit.noOfWords} words
                 </span>
               </div>
               <div
-                className="mt-2 h-2 overflow-hidden rounded-full bg-slate-400/60"
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-400/50"
                 role="progressbar"
                 aria-label="Session progress"
                 aria-valuemin={0}
@@ -236,10 +338,10 @@ export default function WordQuestion() {
           )}
         </div>
         {currentWord ? (
-          <>
+          <div className="space-y-5">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
-                <span aria-hidden="true" className="text-base">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                <span aria-hidden="true" className="text-base leading-none">
                   {currentWord.sourceTranslation === 'english' ? '🇺🇸' : '🇩🇪'}
                 </span>
                 <span>
@@ -248,84 +350,113 @@ export default function WordQuestion() {
                     : 'German'}
                 </span>
               </div>
-              <div className="mt-1 text-2xl font-bold">
-                {(currentWord.sourceTranslation === 'english'
-                  ? currentWord.word.english
-                  : currentWord.word.german ?? []
-                ).map((translation) => (
-                  <div key={translation}>{translation}</div>
+              <div className="mt-2 space-y-1 text-2xl font-semibold leading-snug text-slate-900">
+                {translations.map((translation, index) => (
+                  // eslint-disable-next-line react/no-array-index-key
+                  <div key={`${translation}-${index}`}>{translation}</div>
                 ))}
               </div>
-              <div className="mt-1 text-sm italic text-slate-600">
-                {wordType}
-              </div>
-              {usage !== undefined && (
-                <div className="mt-1 whitespace-pre-wrap text-sm text-slate-700">
-                  <span className="font-semibold">Usage:</span> {usage}
+              <div className="mt-2 text-sm text-slate-600">{wordType}</div>
+              {(usage !== undefined || usageNotes.length > 0) && (
+                <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-slate-700">
+                  {usage !== undefined && (
+                    <p className="whitespace-pre-wrap">
+                      <span className="font-medium text-slate-600">Usage:</span>{' '}
+                      {usage}
+                    </p>
+                  )}
+                  {usageNotes.map((note) => (
+                    <p key={`${note.usage}-${note.en}-${note.de}`}>
+                      <span className="font-medium text-slate-600">
+                        {note.usage}:
+                      </span>{' '}
+                      {currentWord.sourceTranslation === 'english'
+                        ? note.en
+                        : note.de}
+                    </p>
+                  ))}
                 </div>
               )}
             </div>
 
-            <div className="mt-5">
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-slate-700">
-                <span>Enter the</span>
-                <span className="rounded-full bg-slate-400/40 px-2.5 py-1 text-sm font-semibold text-slate-800">
-                  {prettyQuestion}
+            {currentWord.word.examples !== undefined && (
+              <div className="rounded-md bg-white/60 px-4 py-3">
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  Examples
+                </div>
+                <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-slate-700">
+                  {currentWord.word.examples.map((example) => (
+                    <li key={`${example.sentence}-${example.answer}`}>
+                      <ExampleSentenceText
+                        example={example}
+                        showAnswer={false}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="border-t border-slate-400/40 pt-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  Requested form
                 </span>
-                <span className="ml-auto text-xs font-medium text-slate-500">
+                <span className="text-xs tabular-nums text-slate-600">
                   Question {(currentAnswers?.length ?? 0) + 1} of{' '}
                   {currentWord.questions.type === 'simpleQuestion'
                     ? 1
                     : currentWord.questions.questions.length}
                 </span>
               </div>
-              <div className="flex items-start gap-2">
-                <span aria-hidden="true" className="pt-2 text-2xl font-bold">
-                  🇧🇷
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex gap-2">
-                    <input
-                      spellCheck="false"
-                      placeholder="Type your answer"
-                      className="min-w-0 flex-1 rounded-md border border-slate-400 bg-white px-3 py-2 text-xl shadow-inner focus:border-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-500/40"
-                      onChange={(event) => setInput(event.target.value)}
-                      value={input}
-                      ref={inputRef}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                          handleSubmit();
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="shrink-0 rounded-md bg-slate-700 px-4 py-2 font-semibold text-white transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
-                      disabled={input.trim().length === 0}
-                      onClick={handleSubmit}
-                    >
-                      Check
-                    </button>
-                  </div>
-                  <div className="mt-2 text-xs text-slate-600">
-                    Press Enter to check your answer.
-                  </div>
+              <div className="mt-1 text-lg font-semibold text-slate-900">
+                {prettyQuestion}
+              </div>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <div className="relative min-w-0 flex-1">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-base leading-none"
+                  >
+                    🇧🇷
+                  </span>
+                  <input
+                    spellCheck="false"
+                    aria-label={`Answer: ${prettyQuestion}`}
+                    placeholder="Type the Portuguese answer"
+                    className="h-11 w-full rounded-md border border-slate-400 bg-white pl-11 pr-3 text-base shadow-inner placeholder:text-slate-600 focus:border-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-500/40"
+                    onChange={(event) => setInput(event.target.value)}
+                    value={input}
+                    ref={inputRef}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        handleSubmit();
+                      }
+                    }}
+                  />
                 </div>
+                <button
+                  type="button"
+                  className="h-11 shrink-0 rounded-md bg-slate-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-40 sm:w-24"
+                  disabled={input.trim().length === 0}
+                  onClick={handleSubmit}
+                >
+                  Check
+                </button>
               </div>
             </div>
-          </>
+          </div>
         ) : (
-          <div className="text-center">
-            <h2 className="text-2xl font-bold">Congratulations!</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              You finished this session.
-            </p>
+          <div className="py-4 text-center">
+            <h2 className="text-xl font-semibold text-slate-900">
+              Session complete
+            </h2>
             {currentUnit?.statistics !== undefined && (
               <UnitStatistcs statistics={currentUnit?.statistics} />
             )}
             <button
               type="button"
-              className="mt-4 rounded-md bg-slate-700 px-4 py-2 font-semibold text-white transition-colors hover:bg-slate-600"
+              className="mt-5 h-10 rounded-md bg-slate-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-slate-600"
               onClick={() => cancelUnit()}
             >
               Finish
@@ -338,14 +469,15 @@ export default function WordQuestion() {
           previousGivenAnswer !== undefined && (
             <div className="mt-5 border-t border-slate-400/50 pt-4">
               <div
-                className={`rounded-md border-l-4 p-4 shadow-sm ${
+                role="status"
+                className={`rounded-md border p-4 ${
                   previousAnswerWasCorrect
-                    ? 'border-emerald-600 bg-emerald-50/90'
-                    : 'border-red-500 bg-red-50/90'
+                    ? 'border-emerald-300 bg-emerald-50/80'
+                    : 'border-red-300 bg-red-50/80'
                 }`}
               >
                 <div
-                  className={`flex items-center gap-2 text-lg font-bold ${
+                  className={`flex items-center gap-2 text-sm font-semibold ${
                     previousAnswerWasCorrect
                       ? 'text-emerald-800'
                       : 'text-red-800'
@@ -355,20 +487,19 @@ export default function WordQuestion() {
                     {previousAnswerWasCorrect ? '✓' : '✕'}
                   </span>
                   <span>
-                    The previous answer was{' '}
-                    {previousAnswerWasCorrect ? 'correct!' : 'wrong!'}
+                    {previousAnswerWasCorrect ? 'Correct' : 'Incorrect'}
                   </span>
                 </div>
-                <dl className="mt-3 space-y-1 text-sm">
+                <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex flex-wrap gap-x-2">
-                    <dt className="text-slate-600">Answer given</dt>
-                    <dd className="font-medium italic">
+                    <dt className="text-slate-600">Your answer</dt>
+                    <dd className="font-medium text-slate-800">
                       {previousGivenAnswer}
                     </dd>
                   </div>
                   <div className="flex flex-wrap gap-x-2">
                     <dt className="text-slate-600">Correct answers</dt>
-                    <dd className="font-medium italic">
+                    <dd className="font-medium text-slate-800">
                       {typeof correctPreviousAnswer === 'string'
                         ? correctPreviousAnswer
                         : correctPreviousAnswer.join(', ')}
@@ -378,12 +509,9 @@ export default function WordQuestion() {
                 {currentUnit.phase === 'learning' && (
                   <button
                     type="button"
-                    className="mt-4 rounded-md border border-slate-400 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mt-4 h-9 rounded-md border border-slate-400 bg-white px-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={previousAnswerWasCorrect}
-                    onClick={() => {
-                      undoAnswer();
-                      inputRef.current?.focus();
-                    }}
+                    onClick={handleUndo}
                   >
                     Undo answer
                   </button>

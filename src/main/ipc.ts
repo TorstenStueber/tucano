@@ -15,6 +15,7 @@ import { cancelUnit, startUnit, withReviewWord } from './unit';
 import submitAnswer, { undoAnswer } from './answers';
 import { getStatistics } from './progress';
 import { openDevTools } from './mainWindow';
+import { getRecentWords, touchRecentWord } from './recentWords';
 import { searchWord } from './search';
 import { getSettings, setDataDirectory } from './settings';
 import {
@@ -22,6 +23,17 @@ import {
   loadUsageAnnotations,
   setUsageAnnotation,
 } from './usage';
+import {
+  getTranslationOverridesState,
+  loadTranslationOverrides,
+  resetTranslationOverride,
+  setTranslationOverride,
+} from './translations';
+import {
+  getWordListPage,
+  getWordListTotal,
+  getWordsByIds,
+} from './wordlist/pages';
 
 export default function setupIpc() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,12 +72,28 @@ export default function setupIpc() {
       case 'searchWord':
         return searchWord(args[0], args[1]);
 
+      case 'getWordListPage':
+        return getWordListPage(args[0]);
+
+      case 'getWordListTotal':
+        return getWordListTotal();
+
+      case 'getWordsByIds':
+        return getWordsByIds(args[0]);
+
+      case 'getRecentWords':
+        return getRecentWords();
+
+      case 'touchRecentWord':
+        return touchRecentWord(args[0]);
+
       case 'getSettings':
         return getSettings();
 
       case 'setDataDirectory': {
         const settings = setDataDirectory(args[0]);
         loadUsageAnnotations();
+        loadTranslationOverrides();
         return settings;
       }
 
@@ -86,6 +114,15 @@ export default function setupIpc() {
 
       case 'setUsageAnnotation':
         return setUsageAnnotation(args[0], args[1]);
+
+      case 'getTranslationOverrides':
+        return getTranslationOverridesState();
+
+      case 'setTranslationOverride':
+        return setTranslationOverride(args[0], args[1], args[2]);
+
+      case 'resetTranslationOverride':
+        return resetTranslationOverride(args[0], args[1]);
 
       case 'getAudioClip':
         return getAudioClip(args[0]);

@@ -1,5 +1,6 @@
 import type { ReverseIndexItem } from '../../../shared/dictionary';
-import { findWordRange, normalizeWord } from '../search';
+import type { Lemma } from '../../../shared/dictionary/lemma';
+import { createSearchStructure, findWordRange, normalizeWord } from '../search';
 
 function makeIndexItem(word: string): ReverseIndexItem {
   return {
@@ -14,6 +15,7 @@ function makeIndexItem(word: string): ReverseIndexItem {
       german: [],
     },
     inflectionType: 'simple',
+    match: 'form',
   };
 }
 
@@ -83,5 +85,50 @@ describe('findWordRange', () => {
 
   it('returns an empty range for an empty index', () => {
     expect(findWordRange([], 'casa')).toEqual([0, -1]);
+  });
+});
+
+describe('createSearchStructure', () => {
+  const lemma: Lemma = {
+    word: 'catorze',
+    wordId: 1,
+    type: 'preposition',
+    standard: 'catorze',
+    english: ['fourteen'],
+    german: ['vierzehn'],
+    metadata: {
+      wordId: 1,
+      aliases: ['quatorze'],
+      searchAliases: ['quatorze-old'],
+      contextualAliases: [
+        { form: 'quatorze-fem', condition: 'Only in the feminine.' },
+        { form: 'catorze', condition: 'Already indexed as the headword.' },
+      ],
+    },
+  };
+
+  it('indexes accepted, search-only and conditional variants separately', () => {
+    const items = createSearchStructure([lemma]);
+
+    expect(items.find((item) => item.word === 'catorze')?.match).toBe('form');
+    expect(items.find((item) => item.word === 'quatorze')?.match).toBe('alias');
+    expect(items.find((item) => item.word === 'quatorze-old')?.match).toBe(
+      'searchAlias',
+    );
+    expect(items.find((item) => item.word === 'quatorze-fem')).toMatchObject({
+      match: 'contextualAlias',
+      condition: 'Only in the feminine.',
+    });
+  });
+
+  it('does not add a variant that normalizes to an existing form', () => {
+    const items = createSearchStructure([lemma]);
+
+    expect(
+      items.filter(
+        (item) =>
+          item.normalized === 'catorze' && item.match === 'contextualAlias',
+      ),
+    ).toHaveLength(0);
   });
 });

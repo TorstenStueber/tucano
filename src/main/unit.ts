@@ -1,4 +1,5 @@
 import { Lemma, WordId } from '../shared/dictionary/lemma';
+import { Conjugation } from '../shared/dictionary/wordStructure';
 import { VerbQuestionTypes, WordQuestions } from '../shared/questions';
 import {
   CurrentUnit,
@@ -10,6 +11,7 @@ import {
 } from '../shared/unit';
 import { getVerbConfiguration } from './configuration';
 import { makeInitialProgress } from './progress';
+import { getTranslationOverride } from './translationOverridesState';
 import {
   getCurrentUnit,
   getProgress,
@@ -29,7 +31,9 @@ function shuffle<S>(array: S[]): S[] {
 }
 
 function chooseSourceTranslation(word: Lemma): 'english' | 'german' {
-  if ((word.german?.length ?? 0) === 0) return 'english';
+  const german =
+    getTranslationOverride(word.wordId, 'german') ?? word.german ?? [];
+  if (german.length === 0) return 'english';
   return Math.random() >= 0.5 ? 'english' : 'german';
 }
 
@@ -82,6 +86,72 @@ function chooseCategories<S>(
   }
 
   return selectedCategories.map(([category]) => category);
+}
+
+function determineVerbQuestions(
+  conjugation: Conjugation<ProgressMeasure>,
+  level: number,
+): WordQuestions {
+  const verbConfiguration = getVerbConfiguration();
+  const categories: [VerbQuestionTypes, ProgressMeasure | undefined][] = [];
+
+  if (verbConfiguration.gerundio) {
+    categories.push(['gerundio', conjugation.gerundio]);
+  }
+
+  if (verbConfiguration.participio && conjugation.participio !== undefined) {
+    const { participio } = conjugation;
+    (
+      ['maleSingular', 'femaleSingular', 'malePlural', 'femalePlural'] as const
+    ).forEach((form) => {
+      categories.push([
+        { type: 'participio', subType: form },
+        participio[form],
+      ]);
+    });
+  }
+
+  (
+    [
+      'indicativoPresente',
+      'indicativoPreteritoImperfeito',
+      'indicativoPreteritoPerfeito',
+      'indicativoPreteritoMaisQuePerfeito',
+      'futuroDePresente',
+      'futuroDePreterito',
+      'subjunctivoPresente',
+      'subjunctivoPreteritoImperfeito',
+      'subjunctivoFuturo',
+      'infinitivoPessoal',
+    ] as const
+  ).forEach((form) => {
+    const formProgress = conjugation[form];
+    if (verbConfiguration[form] && formProgress !== undefined) {
+      (['eu', 'ele', 'nós', 'eles'] as const).forEach((person) => {
+        categories.push([
+          { type: form, subType: person },
+          formProgress[person],
+        ]);
+      });
+    }
+  });
+
+  (['imperativoAfirmativo', 'imperativoNegativo'] as const).forEach((form) => {
+    const formProgress = conjugation[form];
+    if (verbConfiguration[form] && formProgress !== undefined) {
+      (['ele', 'nós', 'eles'] as const).forEach((person) => {
+        categories.push([
+          { type: form, subType: person },
+          formProgress[person],
+        ]);
+      });
+    }
+  });
+
+  return {
+    type: 'verbQuestion',
+    questions: ['infinitivo', ...chooseCategories(level, categories)],
+  };
 }
 
 export function determineQuestions(wordProgress: WordProgress): WordQuestions {
@@ -147,80 +217,16 @@ export function determineQuestions(wordProgress: WordProgress): WordQuestions {
       break;
 
     case 'verb':
-      {
-        const verbConfiguration = getVerbConfiguration();
-        const categories: [VerbQuestionTypes, ProgressMeasure | undefined][] =
-          [];
+      return determineVerbQuestions(innerProgress.conjugation, level);
 
-        if (verbConfiguration.gerundio) {
-          categories.push(['gerundio', innerProgress.conjugation.gerundio]);
-        }
-
-        if (
-          verbConfiguration.participio &&
-          innerProgress.conjugation.participio !== undefined
-        ) {
-          const { participio } = innerProgress.conjugation;
-          (
-            [
-              'maleSingular',
-              'femaleSingular',
-              'malePlural',
-              'femalePlural',
-            ] as const
-          ).forEach((form) => {
-            categories.push([
-              { type: 'participio', subType: form },
-              participio[form],
-            ]);
-          });
-        }
-
-        (
-          [
-            'indicativoPresente',
-            'indicativoPreteritoImperfeito',
-            'indicativoPreteritoPerfeito',
-            'indicativoPreteritoMaisQuePerfeito',
-            'futuroDePresente',
-            'futuroDePreterito',
-            'subjunctivoPresente',
-            'subjunctivoPreteritoImperfeito',
-            'subjunctivoFuturo',
-            'infinitivoPessoal',
-          ] as const
-        ).forEach((form) => {
-          const formProgress = innerProgress.conjugation[form];
-          if (verbConfiguration[form] && formProgress !== undefined) {
-            (['eu', 'ele', 'nós', 'eles'] as const).forEach((person) => {
-              categories.push([
-                { type: form, subType: person },
-                formProgress[person],
-              ]);
-            });
-          }
-        });
-
-        (['imperativoAfirmativo', 'imperativoNegativo'] as const).forEach(
-          (form) => {
-            const formProgress = innerProgress.conjugation[form];
-            if (verbConfiguration[form] && formProgress !== undefined) {
-              (['ele', 'nós', 'eles'] as const).forEach((person) => {
-                categories.push([
-                  { type: form, subType: person },
-                  formProgress[person],
-                ]);
-              });
-            }
-          },
-        );
-
+    case 'phrase':
+      if (innerProgress.phrase.kind === 'fixed') {
         return {
-          type: 'verbQuestion',
-          questions: ['infinitivo', ...chooseCategories(level, categories)],
+          type: 'simpleQuestion',
+          questions: undefined,
         };
       }
-      break;
+      return determineVerbQuestions(innerProgress.phrase.conjugation, level);
 
     case 'preposition':
     case 'conjunction':

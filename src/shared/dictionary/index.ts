@@ -39,4 +39,8 @@ export interface ReverseIndexItem {
   normalized: string;
   lemma: Lemma;
   inflectionType: InflectionType;
+  match: SearchMatch;
+  condition?: string;
 }
+
+export type SearchMatch = 'form' | 'alias' | 'searchAlias' | 'contextualAlias';

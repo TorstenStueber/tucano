@@ -3,6 +3,7 @@ import { UnitProvider } from './unit';
 import { RankingsProvider } from './rankings';
 import { BackgroundImageProvider } from './backgroundImage';
 import { SettingsProvider } from './settings';
+import { TranslationsProvider } from './translations';
 import { UsageProvider } from './usage';
 
 const providers = [
@@ -10,6 +11,7 @@ const providers = [
   RankingsProvider,
   BackgroundImageProvider,
   SettingsProvider,
+  TranslationsProvider,
   UsageProvider,
 ];
 

@@ -1,4 +1,5 @@
 import Store from 'electron-store';
+import { normalizeRecentWordIds } from '../shared/recentWords';
 import { CurrentUnit, DailyRanking, Progress } from '../shared/unit';
 
 const store = new Store({ name: 'store' });
@@ -33,6 +34,19 @@ export function getCurrentAnswers(): string[] | undefined {
 
 export function getDailyRanking(): DailyRanking | undefined {
   return store.get('dailyRanking') as DailyRanking | undefined;
+}
+
+export function getRecentWordIds(): number[] {
+  return normalizeRecentWordIds(store.get('recentWords'));
+}
+
+export function storeRecentWordIds(recentWordIds: number[]): void {
+  const normalized = normalizeRecentWordIds(recentWordIds);
+  if (normalized.length === 0) {
+    store.delete('recentWords');
+  } else {
+    store.set('recentWords', normalized);
+  }
 }
 
 export function getUndoPoint(): UndoPoint | undefined {
@@ -104,6 +118,7 @@ export function resetAllStorage() {
   storeProgress(undefined);
   storeCurrentAnswers(undefined);
   storeDailyRanking(undefined);
+  store.delete('recentWords');
   removeUndoPoint();
 }
 

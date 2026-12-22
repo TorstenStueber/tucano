@@ -21,16 +21,19 @@ export default function AudioButton({
   slot,
   variant,
   ariaLabel,
+  ipa,
   large,
 }: {
   wordId: number;
   slot: string;
   variant: number;
   ariaLabel: string;
+  ipa: string | undefined;
   large: boolean;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const label = ipa === undefined ? ariaLabel : `${ariaLabel} — IPA: ${ipa}`;
 
   const handlePlay = async () => {
     setError(undefined);
@@ -56,8 +59,8 @@ export default function AudioButton({
     <span className="inline-flex items-center">
       <button
         type="button"
-        aria-label={ariaLabel}
-        title={error ?? ariaLabel}
+        aria-label={label}
+        title={error ?? label}
         aria-busy={isLoading}
         className={`inline-flex shrink-0 items-center justify-center rounded text-slate-800 transition-colors hover:bg-slate-200 hover:text-slate-950 disabled:opacity-50 ${
           large ? 'h-7 w-7' : 'h-5 w-5'

@@ -1,8 +1,10 @@
 import { InflectionType } from '../../shared/dictionary';
 
 export function describeInflectionType(
-  inflectionType: InflectionType,
+  inflectionType: InflectionType | undefined,
 ): string | undefined {
+  if (inflectionType === undefined) return undefined;
+
   switch (inflectionType) {
     case 'maleSingular':
       return 'Male singular';

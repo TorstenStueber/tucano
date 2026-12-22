@@ -1,7 +1,9 @@
 import { ReverseIndexItem } from './dictionary';
-import { WordId } from './dictionary/lemma';
+import { Lemma, WordId } from './dictionary/lemma';
 import { AudioClipRequest, AudioClipResult } from './audio';
 import { Settings } from './settings';
+import { TranslationLanguage, TranslationOverridesState } from './translations';
+import { WordListPage } from './wordList';
 import {
   AnswerResult,
   CurrentUnit,
@@ -73,6 +75,31 @@ export type IpcMessages = {
     output: { initialList: ReverseIndexItem[]; noOMatches: number };
   };
 
+  getWordListPage: {
+    input: [number];
+    output: WordListPage;
+  };
+
+  getWordListTotal: {
+    input: [];
+    output: number;
+  };
+
+  getWordsByIds: {
+    input: [WordId[]];
+    output: Lemma[];
+  };
+
+  getRecentWords: {
+    input: [];
+    output: Lemma[];
+  };
+
+  touchRecentWord: {
+    input: [WordId];
+    output: undefined;
+  };
+
   getSettings: {
     input: [];
     output: Settings;
@@ -96,6 +123,21 @@ export type IpcMessages = {
   setUsageAnnotation: {
     input: [WordId, string];
     output: UsageState;
+  };
+
+  getTranslationOverrides: {
+    input: [];
+    output: TranslationOverridesState;
+  };
+
+  setTranslationOverride: {
+    input: [WordId, TranslationLanguage, string[]];
+    output: TranslationOverridesState;
+  };
+
+  resetTranslationOverride: {
+    input: [WordId, TranslationLanguage];
+    output: TranslationOverridesState;
   };
 
   getAudioClip: {

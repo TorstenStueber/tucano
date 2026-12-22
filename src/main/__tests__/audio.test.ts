@@ -52,6 +52,7 @@ const word: Lemma = {
   type: 'preposition',
   standard: 'ser',
   english: ['to be'],
+  german: ['sein'],
   pronunciation: {
     ipa: '/ˈse(ʁ)/',
     region: 'BR',
@@ -67,6 +68,7 @@ const verb: Lemma = {
   wordId: 6,
   type: 'verb',
   english: ['to be'],
+  german: ['sein'],
   pronunciation: word.pronunciation,
   conjugation: {
     conjugationForm: 'irregular',

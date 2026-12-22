@@ -115,4 +115,60 @@ describe('determineQuestions', () => {
       ),
     ).toBe(true);
   });
+
+  it('treats fixed phrases as a single question and verbal phrases like verbs', () => {
+    const fixed = determineQuestions(
+      nounProgress(
+        {
+          type: 'phrase',
+          phrase: {
+            kind: 'fixed',
+            text: 'de cor',
+            standard: measure(1),
+          },
+        },
+        1,
+      ),
+    );
+    expect(fixed).toEqual({
+      type: 'simpleQuestion',
+      questions: undefined,
+    });
+
+    const verbal = determineQuestions(
+      nounProgress(
+        {
+          type: 'phrase',
+          phrase: {
+            kind: 'verbal',
+            verbWordId: 16,
+            suffix: 'embora',
+            separator: ' ',
+            conjugation: {
+              conjugationForm: 'standard',
+              infinitivo: measure(1),
+              indicativoPresente: {
+                eu: measure(1),
+                ele: measure(1),
+                nós: measure(1),
+                eles: measure(1),
+              },
+            },
+          },
+        },
+        1,
+      ),
+    );
+
+    expect(verbal.type).toBe('verbQuestion');
+    if (verbal.type !== 'verbQuestion') throw new Error();
+    expect(verbal.questions[0]).toBe('infinitivo');
+    expect(
+      verbal.questions.some(
+        (question) =>
+          typeof question !== 'string' &&
+          question.type === 'indicativoPresente',
+      ),
+    ).toBe(true);
+  });
 });

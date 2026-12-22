@@ -19,9 +19,6 @@ export default function Overview() {
       <div className="mx-auto flex max-w-2xl flex-col gap-4 rounded-lg bg-slate-300 bg-opacity-80 p-4 shadow-xl">
         <div className="text-center">
           <h2 className="text-lg font-semibold">Practice session</h2>
-          <p className="text-sm text-slate-600">
-            Choose how many words to review.
-          </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
           <div
@@ -50,7 +47,7 @@ export default function Overview() {
           <button
             type="button"
             aria-label={`Start ${selectedLength}-word session`}
-            className="rounded-md bg-slate-700 px-5 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-slate-600 sm:w-36"
+            className="rounded-md bg-slate-700 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-slate-600 sm:w-36"
             onClick={() => startUnit(selectedLength)}
           >
             Start session

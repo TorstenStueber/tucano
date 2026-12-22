@@ -19,10 +19,12 @@
 
 import { join } from 'path';
 
-import { app } from 'electron';
+import { app, dialog } from 'electron';
 import setupIpc from './ipc';
 import { createWindow, doesMainWindowExist } from './mainWindow';
+import { loadTranslationOverrides } from './translations';
 import { loadUsageAnnotations } from './usage';
+import { getWordListLoadError } from './wordlist';
 
 if (process.env.NODE_ENV === 'production') {
   const sourceMapSupport = require('source-map-support');
@@ -43,9 +45,17 @@ app.on('window-all-closed', () => {
 
 app
   .whenReady()
-  .then(() => {
+  .then(async () => {
+    const wordListError = await getWordListLoadError();
+    if (wordListError !== undefined) {
+      dialog.showErrorBox('Dictionary load error', wordListError);
+      app.quit();
+      return;
+    }
+
     setupIpc();
     loadUsageAnnotations();
+    loadTranslationOverrides();
     createWindow();
     app.on('activate', () => {
       // On macOS it's common to re-create a window in the app when the

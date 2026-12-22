@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import makeIpcCall from '../helpers/ipcCall';
 import { Statistics } from '../../shared/unit';
+import { getVocabularyLevelProgress } from '../../shared/vocabularyLevel';
 import { getTimeDifferenceString } from '../helpers/time';
 
 export default function Statistics() {
@@ -63,6 +64,8 @@ export default function Statistics() {
   const practiced = statistics.ranks.reduce((a, b) => a + b[1], 0);
   const total = statistics.totalNumberOfWords;
   const percent = total > 0 ? Math.round((practiced / total) * 100) : 0;
+  const vocabularyLevel = getVocabularyLevelProgress(practiced, total);
+  const vocabularyLevelPercent = Math.round(vocabularyLevel.fraction * 100);
   const maxRankCount = Math.max(
     ...statistics.ranks.map(([, count]) => count),
     1,
@@ -97,6 +100,36 @@ export default function Statistics() {
           className="h-full rounded-full bg-slate-700"
           style={{ width: `${percent}%` }}
         />
+      </div>
+      <div className="mt-3 rounded-md bg-white/60 p-3">
+        <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          Vocabulary level
+        </div>
+        <div className="mt-1 flex items-baseline justify-between gap-3">
+          <span className="text-2xl font-bold leading-none">
+            {vocabularyLevel.level}
+          </span>
+          <span className="text-sm font-semibold tabular-nums text-slate-800">
+            {vocabularyLevel.wordsCompletedInLevel} /{' '}
+            {vocabularyLevel.wordsInLevel} words
+          </span>
+        </div>
+        <div
+          className="mt-2 h-2 overflow-hidden rounded-full bg-slate-400/60"
+          role="progressbar"
+          aria-label={`${vocabularyLevel.level} vocabulary progress`}
+          aria-valuemin={0}
+          aria-valuemax={vocabularyLevel.wordsInLevel}
+          aria-valuenow={vocabularyLevel.wordsCompletedInLevel}
+        >
+          <div
+            className="h-full rounded-full bg-slate-700"
+            style={{ width: `${vocabularyLevelPercent}%` }}
+          />
+        </div>
+        <div className="mt-1 text-right text-xs text-slate-600">
+          {vocabularyLevelPercent}% of this level
+        </div>
       </div>
       <div className="mt-4 rounded-md bg-white/60 p-3">
         <div className="grid grid-cols-2 gap-3">

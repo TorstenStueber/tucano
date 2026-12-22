@@ -66,29 +66,19 @@ export default function Settings() {
     <div className="flex min-h-screen items-center justify-center px-4 pb-8 pt-16">
       <div className="w-full max-w-3xl rounded-md bg-slate-300 bg-opacity-80 p-6 shadow-xl">
         <h1 className="text-xl font-semibold text-slate-900">Settings</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Configure persistent user data.
-        </p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
           <div className="rounded-md bg-slate-100/80 p-4">
             <div className="text-sm font-semibold text-slate-800">
               Data directory
             </div>
-            <p id="data-directory-help" className="mt-1 text-sm text-slate-600">
-              Usage annotations are stored in <code>usage.json</code> inside
-              this directory, and pre-generated audio clips are stored in{' '}
-              <code>audio/</code>. Choose the data directory in your Tucano Git
-              repository to keep them checked in.
-            </p>
 
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input
                 id="data-directory-input"
                 aria-label="Data directory"
-                aria-describedby="data-directory-help"
                 spellCheck="false"
-                className="min-w-0 flex-1 rounded-md border border-slate-400 bg-white px-3 py-2 text-sm shadow-inner focus:border-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-500/40 disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-md border border-slate-400 bg-white px-3 py-2 text-sm shadow-inner placeholder:text-slate-600 focus:border-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-500/40 disabled:opacity-60"
                 value={directory}
                 disabled={settings === undefined}
                 placeholder="/path/to/tucano/data"

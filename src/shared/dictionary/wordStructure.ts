@@ -88,10 +88,30 @@ export interface WordStructureVerb<S> {
   conjugation: Conjugation<S>;
 }
 
+export type PhraseStructure<S> =
+  | {
+      kind: 'fixed';
+      text: string;
+      standard: S;
+    }
+  | {
+      kind: 'verbal';
+      verbWordId: number;
+      suffix: string;
+      separator: string;
+      conjugation: Conjugation<S>;
+    };
+
+export interface WordStructurePhrase<S> {
+  type: 'phrase';
+  phrase: PhraseStructure<S>;
+}
+
 export type WordStructure<S> =
   | WordStructureNoun<S>
   | WordStructureVerb<S>
   | WordStructureSimple<S>
+  | WordStructurePhrase<S>
   | WordStructureStandardDeclination<S>
   | WordStructurePluralPronoun<S>
   | WordStructurePluralDeterminer<S>;
@@ -220,7 +240,7 @@ function cloneConjugationImperative<S>(
   };
 }
 
-function cloneConjugation<S>(
+export function cloneConjugation<S>(
   value: Conjugation<S>,
   baseClone: (base: S) => S,
 ): Conjugation<S> {
@@ -298,6 +318,41 @@ function cloneWordStructureVerb<S>(
   };
 }
 
+function clonePhraseStructure<S>(
+  value: PhraseStructure<S>,
+  baseClone: (base: S) => S,
+): PhraseStructure<S> {
+  switch (value.kind) {
+    case 'fixed':
+      return {
+        kind: 'fixed',
+        text: value.text,
+        standard: baseClone(value.standard),
+      };
+
+    case 'verbal':
+      return {
+        kind: 'verbal',
+        verbWordId: value.verbWordId,
+        suffix: value.suffix,
+        separator: value.separator,
+        conjugation: cloneConjugation(value.conjugation, baseClone),
+      };
+  }
+
+  throw new Error('Unreachable');
+}
+
+function cloneWordStructurePhrase<S>(
+  value: WordStructurePhrase<S>,
+  baseClone: (base: S) => S,
+): WordStructurePhrase<S> {
+  return {
+    type: value.type,
+    phrase: clonePhraseStructure(value.phrase, baseClone),
+  };
+}
+
 export function cloneWordStructure<S>(
   value: WordStructure<S>,
   baseClone: (base: S) => S,
@@ -308,6 +363,9 @@ export function cloneWordStructure<S>(
 
     case 'verb':
       return cloneWordStructureVerb(value, baseClone);
+
+    case 'phrase':
+      return cloneWordStructurePhrase(value, baseClone);
 
     case 'preposition':
     case 'conjunction':

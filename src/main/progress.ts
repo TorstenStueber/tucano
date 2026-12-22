@@ -1,11 +1,16 @@
 import { Lemma, WordVariant } from '../shared/dictionary/lemma';
 import {
+  Conjugation,
   ConjugationImperative,
   ConjugationParticiple,
   ConjugationTime,
   cloneWordStructure,
 } from '../shared/dictionary/wordStructure';
-import { VerbParticipioQuestionTypes } from '../shared/questions';
+import {
+  VerbParticipioQuestionTypes,
+  VerbQuestionTypes,
+  VerbQuestions,
+} from '../shared/questions';
 import {
   InnerWordProgress,
   Progress,
@@ -67,6 +72,67 @@ function getIncorrectAnswerSymbol(
   return '-';
 }
 
+function containsAnswer(variant: WordVariant, answer: string): boolean {
+  return typeof variant === 'string'
+    ? variant === answer
+    : variant.includes(answer);
+}
+
+function getHeadwordAliasVariant(
+  word: Lemma,
+  variant: WordVariant,
+): WordVariant | undefined {
+  const aliases = word.metadata?.aliases;
+  if (aliases === undefined || aliases.length === 0) return undefined;
+
+  const containsHeadword =
+    typeof variant === 'string'
+      ? variant === word.word
+      : variant.includes(word.word);
+
+  return containsHeadword ? aliases : undefined;
+}
+
+function addArticle(article: string, variant: WordVariant): WordVariant {
+  return typeof variant === 'string'
+    ? `${article} ${variant}`
+    : variant.map((form) => `${article} ${form}`);
+}
+
+function getConjugationAnswer(
+  conjugation: Conjugation<WordVariant>,
+  question: VerbQuestionTypes,
+): WordVariant | undefined {
+  if (typeof question === 'string') {
+    return question === 'infinitivo'
+      ? conjugation.infinitivo
+      : conjugation.gerundio;
+  }
+
+  switch (question.type) {
+    case 'participio':
+      return conjugation.participio?.[question.subType];
+
+    case 'indicativoPresente':
+    case 'indicativoPreteritoImperfeito':
+    case 'indicativoPreteritoPerfeito':
+    case 'indicativoPreteritoMaisQuePerfeito':
+    case 'futuroDePresente':
+    case 'futuroDePreterito':
+    case 'subjunctivoPresente':
+    case 'subjunctivoPreteritoImperfeito':
+    case 'subjunctivoFuturo':
+    case 'infinitivoPessoal':
+      return conjugation[question.type]?.[question.subType];
+
+    case 'imperativoAfirmativo':
+    case 'imperativoNegativo':
+      return conjugation[question.type]?.[question.subType];
+  }
+
+  throw new Error('Unreachable');
+}
+
 export function makeInitialProgress(word: Lemma): WordProgress {
   let innerProgress: InnerWordProgress;
 
@@ -112,6 +178,35 @@ export function makeInitialProgress(word: Lemma): WordProgress {
         };
   };
 
+  const makeConjugationProgress = (
+    value: Conjugation<WordVariant>,
+  ): Conjugation<ProgressMeasure> => ({
+    conjugationForm: value.conjugationForm,
+    infinitivo: pick(value.infinitivo),
+    gerundio: pick(value.gerundio),
+    participio: pickConjugationParticipio(value.participio),
+    indicativoPresente: pickConjugationTime(value.indicativoPresente),
+    indicativoPreteritoImperfeito: pickConjugationTime(
+      value.indicativoPreteritoImperfeito,
+    ),
+    indicativoPreteritoPerfeito: pickConjugationTime(
+      value.indicativoPreteritoPerfeito,
+    ),
+    indicativoPreteritoMaisQuePerfeito: pickConjugationTime(
+      value.indicativoPreteritoMaisQuePerfeito,
+    ),
+    futuroDePresente: pickConjugationTime(value.futuroDePresente),
+    futuroDePreterito: pickConjugationTime(value.futuroDePreterito),
+    subjunctivoPresente: pickConjugationTime(value.subjunctivoPresente),
+    subjunctivoPreteritoImperfeito: pickConjugationTime(
+      value.subjunctivoPreteritoImperfeito,
+    ),
+    subjunctivoFuturo: pickConjugationTime(value.subjunctivoFuturo),
+    imperativoAfirmativo: pickConjugationImperative(value.imperativoAfirmativo),
+    imperativoNegativo: pickConjugationImperative(value.imperativoNegativo),
+    infinitivoPessoal: pickConjugationTime(value.infinitivoPessoal),
+  });
+
   switch (word.type) {
     case 'noun':
       innerProgress = {
@@ -130,49 +225,31 @@ export function makeInitialProgress(word: Lemma): WordProgress {
     case 'verb':
       innerProgress = {
         type: 'verb',
-        conjugation: {
-          conjugationForm: word.conjugation.conjugationForm,
-          infinitivo: pick(word.conjugation.infinitivo),
-          gerundio: pick(word.conjugation.gerundio),
-          participio: pickConjugationParticipio(word.conjugation.participio),
-          indicativoPresente: pickConjugationTime(
-            word.conjugation.indicativoPresente,
-          ),
-          indicativoPreteritoImperfeito: pickConjugationTime(
-            word.conjugation.indicativoPreteritoImperfeito,
-          ),
-          indicativoPreteritoPerfeito: pickConjugationTime(
-            word.conjugation.indicativoPreteritoPerfeito,
-          ),
-          indicativoPreteritoMaisQuePerfeito: pickConjugationTime(
-            word.conjugation.indicativoPreteritoMaisQuePerfeito,
-          ),
-          futuroDePresente: pickConjugationTime(
-            word.conjugation.futuroDePresente,
-          ),
-          futuroDePreterito: pickConjugationTime(
-            word.conjugation.futuroDePreterito,
-          ),
-          subjunctivoPresente: pickConjugationTime(
-            word.conjugation.subjunctivoPresente,
-          ),
-          subjunctivoPreteritoImperfeito: pickConjugationTime(
-            word.conjugation.subjunctivoPreteritoImperfeito,
-          ),
-          subjunctivoFuturo: pickConjugationTime(
-            word.conjugation.subjunctivoFuturo,
-          ),
-          imperativoAfirmativo: pickConjugationImperative(
-            word.conjugation.imperativoAfirmativo,
-          ),
-          imperativoNegativo: pickConjugationImperative(
-            word.conjugation.imperativoNegativo,
-          ),
-          infinitivoPessoal: pickConjugationTime(
-            word.conjugation.infinitivoPessoal,
-          ),
-        },
+        conjugation: makeConjugationProgress(word.conjugation),
       };
+      break;
+
+    case 'phrase':
+      innerProgress =
+        word.phrase.kind === 'fixed'
+          ? {
+              type: 'phrase',
+              phrase: {
+                kind: 'fixed',
+                text: word.phrase.text,
+                standard: INITIAL_PROGRESS_MEASURE,
+              },
+            }
+          : {
+              type: 'phrase',
+              phrase: {
+                kind: 'verbal',
+                verbWordId: word.phrase.verbWordId,
+                suffix: word.phrase.suffix,
+                separator: word.phrase.separator,
+                conjugation: makeConjugationProgress(word.phrase.conjugation),
+              },
+            };
       break;
 
     case 'preposition':
@@ -210,6 +287,99 @@ export function makeInitialProgress(word: Lemma): WordProgress {
   return { innerProgress, level: 1, presentNextTime: Date.now() };
 }
 
+function getLowestConjugationLevel(
+  conjugation: Conjugation<ProgressMeasure>,
+): number {
+  const pick = (value: ProgressMeasure | undefined) => {
+    return value === undefined ? Number.POSITIVE_INFINITY : value.current;
+  };
+
+  const verbConfiguration = getVerbConfiguration();
+  const pickIf = (
+    value: ProgressMeasure | undefined,
+    key: keyof IncludedVerbFormsInTraining,
+  ) => {
+    return value === undefined || !verbConfiguration[key]
+      ? Number.POSITIVE_INFINITY
+      : value.current;
+  };
+
+  const pickConjugationParticipio = (
+    value: ConjugationParticiple<ProgressMeasure> | undefined,
+    key: keyof IncludedVerbFormsInTraining,
+  ) => {
+    return value === undefined || !verbConfiguration[key]
+      ? Number.POSITIVE_INFINITY
+      : Math.min(
+          pick(value.maleSingular),
+          pick(value.femaleSingular),
+          pick(value.malePlural),
+          pick(value.femalePlural),
+        );
+  };
+
+  const pickConjugationTime = (
+    value: ConjugationTime<ProgressMeasure> | undefined,
+    key: keyof IncludedVerbFormsInTraining,
+  ) => {
+    return value === undefined || !verbConfiguration[key]
+      ? Number.POSITIVE_INFINITY
+      : Math.min(
+          pick(value.eu),
+          pick(value.ele),
+          pick(value.nós),
+          pick(value.eles),
+        );
+  };
+
+  const pickConjugationImperative = (
+    value: ConjugationImperative<ProgressMeasure> | undefined,
+    key: keyof IncludedVerbFormsInTraining,
+  ) => {
+    return value === undefined || !verbConfiguration[key]
+      ? Number.POSITIVE_INFINITY
+      : Math.min(pick(value.ele), pick(value.nós), pick(value.eles));
+  };
+
+  return Math.min(
+    conjugation.infinitivo === undefined
+      ? Number.POSITIVE_INFINITY
+      : conjugation.infinitivo.current,
+    pickIf(conjugation.gerundio, 'gerundio'),
+    pickConjugationParticipio(conjugation.participio, 'participio'),
+    pickConjugationTime(conjugation.indicativoPresente, 'indicativoPresente'),
+    pickConjugationTime(
+      conjugation.indicativoPreteritoImperfeito,
+      'indicativoPreteritoImperfeito',
+    ),
+    pickConjugationTime(
+      conjugation.indicativoPreteritoPerfeito,
+      'indicativoPreteritoPerfeito',
+    ),
+    pickConjugationTime(
+      conjugation.indicativoPreteritoMaisQuePerfeito,
+      'indicativoPreteritoMaisQuePerfeito',
+    ),
+    pickConjugationTime(conjugation.futuroDePresente, 'futuroDePresente'),
+    pickConjugationTime(conjugation.futuroDePreterito, 'futuroDePreterito'),
+    pickConjugationTime(conjugation.subjunctivoPresente, 'subjunctivoPresente'),
+    pickConjugationTime(
+      conjugation.subjunctivoPreteritoImperfeito,
+      'subjunctivoPreteritoImperfeito',
+    ),
+    pickConjugationTime(conjugation.subjunctivoFuturo, 'subjunctivoFuturo'),
+    pickConjugationImperative(
+      conjugation.imperativoAfirmativo,
+      'imperativoAfirmativo',
+    ),
+    pickConjugationImperative(
+      conjugation.imperativoNegativo,
+      'imperativoNegativo',
+    ),
+    pickConjugationTime(conjugation.infinitivoPessoal, 'infinitivoPessoal'),
+  );
+}
+
 export function getLowestLevel(innerProgress: InnerWordProgress): number {
   const pick = (value: ProgressMeasure | undefined) => {
     return value === undefined ? Number.POSITIVE_INFINITY : value.current;
@@ -224,112 +394,13 @@ export function getLowestLevel(innerProgress: InnerWordProgress): number {
         pick(innerProgress.declination.femalePlural),
       );
 
-    case 'verb': {
-      const verbConfiguration = getVerbConfiguration();
-      const pickIf = (
-        value: ProgressMeasure | undefined,
-        key: keyof IncludedVerbFormsInTraining,
-      ) => {
-        return value === undefined || !verbConfiguration[key]
-          ? Number.POSITIVE_INFINITY
-          : value.current;
-      };
+    case 'verb':
+      return getLowestConjugationLevel(innerProgress.conjugation);
 
-      const pickConjugationParticipio = (
-        value: ConjugationParticiple<ProgressMeasure> | undefined,
-        key: keyof IncludedVerbFormsInTraining,
-      ) => {
-        return value === undefined || !verbConfiguration[key]
-          ? Number.POSITIVE_INFINITY
-          : Math.min(
-              pick(value.maleSingular),
-              pick(value.femaleSingular),
-              pick(value.malePlural),
-              pick(value.femalePlural),
-            );
-      };
-
-      const pickConjugationTime = (
-        value: ConjugationTime<ProgressMeasure> | undefined,
-        key: keyof IncludedVerbFormsInTraining,
-      ) => {
-        return value === undefined || !verbConfiguration[key]
-          ? Number.POSITIVE_INFINITY
-          : Math.min(
-              pick(value.eu),
-              pick(value.ele),
-              pick(value.nós),
-              pick(value.eles),
-            );
-      };
-
-      const pickConjugationImperative = (
-        value: ConjugationImperative<ProgressMeasure> | undefined,
-        key: keyof IncludedVerbFormsInTraining,
-      ) => {
-        return value === undefined || !verbConfiguration[key]
-          ? Number.POSITIVE_INFINITY
-          : Math.min(pick(value.ele), pick(value.nós), pick(value.eles));
-      };
-      return Math.min(
-        innerProgress.conjugation.infinitivo === undefined
-          ? Number.POSITIVE_INFINITY
-          : innerProgress.conjugation.infinitivo.current,
-        pickIf(innerProgress.conjugation.gerundio, 'gerundio'),
-        pickConjugationParticipio(
-          innerProgress.conjugation.participio,
-          'participio',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.indicativoPresente,
-          'indicativoPresente',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.indicativoPreteritoImperfeito,
-          'indicativoPreteritoImperfeito',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.indicativoPreteritoPerfeito,
-          'indicativoPreteritoPerfeito',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.indicativoPreteritoMaisQuePerfeito,
-          'indicativoPreteritoMaisQuePerfeito',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.futuroDePresente,
-          'futuroDePresente',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.futuroDePreterito,
-          'futuroDePreterito',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.subjunctivoPresente,
-          'subjunctivoPresente',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.subjunctivoPreteritoImperfeito,
-          'subjunctivoPreteritoImperfeito',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.subjunctivoFuturo,
-          'subjunctivoFuturo',
-        ),
-        pickConjugationImperative(
-          innerProgress.conjugation.imperativoAfirmativo,
-          'imperativoAfirmativo',
-        ),
-        pickConjugationImperative(
-          innerProgress.conjugation.imperativoNegativo,
-          'imperativoNegativo',
-        ),
-        pickConjugationTime(
-          innerProgress.conjugation.infinitivoPessoal,
-          'infinitivoPessoal',
-        ),
-      );
-    }
+    case 'phrase':
+      return innerProgress.phrase.kind === 'fixed'
+        ? innerProgress.phrase.standard.current
+        : getLowestConjugationLevel(innerProgress.phrase.conjugation);
 
     case 'preposition':
     case 'conjunction':
@@ -368,14 +439,20 @@ export function isAnswerCorrect(
 ): { isCorrect: boolean; correctAnswers: WordVariant } {
   const { word, questions } = currentWord;
 
-  const occurs = (variant: WordVariant) => {
+  const occurs = (
+    variant: WordVariant,
+    aliasVariant: WordVariant | undefined,
+  ) => {
     return {
       isCorrect:
-        typeof variant === 'string'
-          ? variant === answer
-          : variant.includes(answer),
+        containsAnswer(variant, answer) ||
+        (aliasVariant !== undefined && containsAnswer(aliasVariant, answer)),
       correctAnswers: variant,
     };
+  };
+
+  const occursWithAliases = (variant: WordVariant) => {
+    return occurs(variant, getHeadwordAliasVariant(word, variant));
   };
 
   switch (word.type) {
@@ -408,12 +485,16 @@ export function isAnswerCorrect(
                 break;
             }
 
-            const expectedAnswer =
-              typeof expectedWordVariant === 'string'
-                ? `${expectedArticle} ${expectedWordVariant}`
-                : expectedWordVariant.map((w) => `${expectedArticle} ${w}`);
-
-            return occurs(expectedAnswer);
+            const aliasVariant = getHeadwordAliasVariant(
+              word,
+              expectedWordVariant,
+            );
+            return occurs(
+              addArticle(expectedArticle, expectedWordVariant),
+              aliasVariant === undefined
+                ? undefined
+                : addArticle(expectedArticle, aliasVariant),
+            );
           }
 
         case 'male':
@@ -452,12 +533,16 @@ export function isAnswerCorrect(
             }
 
             if (expectedWordVariant === undefined) throw new Error();
-            const expectedAnswer =
-              typeof expectedWordVariant === 'string'
-                ? `${expectedArticle} ${expectedWordVariant}`
-                : expectedWordVariant.map((w) => `${expectedArticle} ${w}`);
-
-            return occurs(expectedAnswer);
+            const aliasVariant = getHeadwordAliasVariant(
+              word,
+              expectedWordVariant,
+            );
+            return occurs(
+              addArticle(expectedArticle, expectedWordVariant),
+              aliasVariant === undefined
+                ? undefined
+                : addArticle(expectedArticle, aliasVariant),
+            );
           }
       }
       break;
@@ -466,79 +551,26 @@ export function isAnswerCorrect(
       if (questions.type !== 'verbQuestion') throw new Error();
       {
         const question = questions.questions[questionIndex];
-
-        const maybeOccurs = (variant: WordVariant | undefined) => {
-          if (variant === undefined) throw new Error();
-          return occurs(variant);
-        };
-
-        const occursParticiple = (
-          participle: ConjugationParticiple<WordVariant> | undefined,
-          subType: VerbParticipioQuestionTypes,
-        ) => {
-          if (participle === undefined) throw new Error();
-
-          return maybeOccurs(participle[subType]);
-        };
-
-        const occursTime = (
-          time: ConjugationTime<WordVariant> | undefined,
-          subType: 'eu' | 'ele' | 'nós' | 'eles',
-        ) => {
-          if (time === undefined) throw new Error();
-
-          return maybeOccurs(time[subType]);
-        };
-
-        const occursImperative = (
-          imperative: ConjugationImperative<WordVariant> | undefined,
-          subType: 'ele' | 'nós' | 'eles',
-        ) => {
-          if (imperative === undefined) throw new Error();
-
-          return maybeOccurs(imperative[subType]);
-        };
-
-        if (typeof question === 'string') {
-          switch (question) {
-            case 'infinitivo':
-              return maybeOccurs(word.conjugation.infinitivo);
-            case 'gerundio':
-              return maybeOccurs(word.conjugation.gerundio);
-          }
-        } else {
-          switch (question.type) {
-            case 'participio':
-              return occursParticiple(
-                word.conjugation.participio,
-                question.subType,
-              );
-
-            case 'indicativoPresente':
-            case 'indicativoPreteritoImperfeito':
-            case 'indicativoPreteritoPerfeito':
-            case 'indicativoPreteritoMaisQuePerfeito':
-            case 'futuroDePresente':
-            case 'futuroDePreterito':
-            case 'subjunctivoPresente':
-            case 'subjunctivoPreteritoImperfeito':
-            case 'subjunctivoFuturo':
-            case 'infinitivoPessoal':
-              return occursTime(
-                word.conjugation[question.type],
-                question.subType,
-              );
-
-            case 'imperativoAfirmativo':
-            case 'imperativoNegativo':
-              return occursImperative(
-                word.conjugation[question.type],
-                question.subType,
-              );
-          }
-        }
+        const expected = getConjugationAnswer(word.conjugation, question);
+        if (expected === undefined) throw new Error();
+        return occursWithAliases(expected);
       }
-      break;
+
+    case 'phrase':
+      if (word.phrase.kind === 'fixed') {
+        if (questions.type !== 'simpleQuestion') throw new Error();
+        return occursWithAliases(word.word);
+      }
+      if (questions.type !== 'verbQuestion') throw new Error();
+      {
+        const question = questions.questions[questionIndex];
+        const verbForm = getConjugationAnswer(
+          word.phrase.conjugation,
+          question,
+        );
+        if (verbForm === undefined) throw new Error();
+        return occursWithAliases(verbForm);
+      }
 
     case 'preposition':
     case 'conjunction':
@@ -548,7 +580,7 @@ export function isAnswerCorrect(
     case 'invariantDeterminer':
     case 'numeral':
       if (questions.type !== 'simpleQuestion') throw new Error();
-      return occurs(word.word);
+      return occursWithAliases(word.word);
 
     case 'adjective':
     case 'fullPronoun':
@@ -558,13 +590,13 @@ export function isAnswerCorrect(
         const question = questions.questions[questionIndex];
         switch (question) {
           case 'maleSingular':
-            return occurs(word.maleSingular);
+            return occursWithAliases(word.maleSingular);
           case 'femaleSingular':
-            return occurs(word.femaleSingular);
+            return occursWithAliases(word.femaleSingular);
           case 'malePlural':
-            return occurs(word.malePlural);
+            return occursWithAliases(word.malePlural);
           case 'femalePlural':
-            return occurs(word.femalePlural);
+            return occursWithAliases(word.femalePlural);
         }
       }
       break;
@@ -579,9 +611,9 @@ export function isAnswerCorrect(
           case 'femaleSingular':
             throw new Error();
           case 'malePlural':
-            return occurs(word.malePlural);
+            return occursWithAliases(word.malePlural);
           case 'femalePlural':
-            return occurs(word.femalePlural);
+            return occursWithAliases(word.femalePlural);
         }
       }
       break;
@@ -648,6 +680,80 @@ export function updateProgress(
     return isCorrect
       ? ('+' as AnswerHistorySymbol)
       : getIncorrectAnswerSymbol(word, correctAnswers, answer);
+  };
+
+  const updateConjugation = (
+    conjugation: Conjugation<ProgressMeasure>,
+    verbQuestions: VerbQuestions,
+  ) => {
+    answers.forEach((answer, index) => {
+      const question = verbQuestions.questions[index];
+      const result = evaluateAnswer(index, answer);
+
+      const updateParticiple = (
+        participle: ConjugationParticiple<ProgressMeasure> | undefined,
+        subType: VerbParticipioQuestionTypes,
+      ) => {
+        if (participle === undefined) throw new Error();
+        participle[subType] = update(participle[subType], result, answer);
+      };
+
+      const updateTime = (
+        time: ConjugationTime<ProgressMeasure> | undefined,
+        subType: 'eu' | 'ele' | 'nós' | 'eles',
+      ) => {
+        if (time === undefined) throw new Error();
+        time[subType] = update(time[subType], result, answer);
+      };
+
+      const updateImperative = (
+        imperative: ConjugationImperative<ProgressMeasure> | undefined,
+        subType: 'ele' | 'nós' | 'eles',
+      ) => {
+        if (imperative === undefined) throw new Error();
+        imperative[subType] = update(imperative[subType], result, answer);
+      };
+
+      if (typeof question === 'string') {
+        switch (question) {
+          case 'infinitivo':
+            conjugation.infinitivo = update(
+              conjugation.infinitivo,
+              result,
+              answer,
+            );
+            break;
+
+          case 'gerundio':
+            conjugation.gerundio = update(conjugation.gerundio, result, answer);
+            break;
+        }
+      } else {
+        switch (question.type) {
+          case 'participio':
+            updateParticiple(conjugation.participio, question.subType);
+            break;
+
+          case 'indicativoPresente':
+          case 'indicativoPreteritoImperfeito':
+          case 'indicativoPreteritoPerfeito':
+          case 'indicativoPreteritoMaisQuePerfeito':
+          case 'futuroDePresente':
+          case 'futuroDePreterito':
+          case 'subjunctivoPresente':
+          case 'subjunctivoPreteritoImperfeito':
+          case 'subjunctivoFuturo':
+          case 'infinitivoPessoal':
+            updateTime(conjugation[question.type], question.subType);
+            break;
+
+          case 'imperativoAfirmativo':
+          case 'imperativoNegativo':
+            updateImperative(conjugation[question.type], question.subType);
+            break;
+        }
+      }
+    });
   };
 
   switch (word.type) {
@@ -728,88 +834,26 @@ export function updateProgress(
     case 'verb':
       if (newInnerProgress.type !== word.type) throw new Error();
       if (questions.type !== 'verbQuestion') throw new Error();
+      updateConjugation(newInnerProgress.conjugation, questions);
+      break;
 
-      answers.forEach((answer, index) => {
-        const question = questions.questions[index];
-        const result = evaluateAnswer(index, answer);
+    case 'phrase':
+      if (newInnerProgress.type !== word.type) throw new Error();
 
-        const updateParticiple = (
-          participle: ConjugationParticiple<ProgressMeasure> | undefined,
-          subType: VerbParticipioQuestionTypes,
-        ) => {
-          if (participle === undefined) throw new Error();
-          participle[subType] = update(participle[subType], result, answer);
-        };
+      if (word.phrase.kind === 'fixed') {
+        if (newInnerProgress.phrase.kind !== 'fixed') throw new Error();
+        if (questions.type !== 'simpleQuestion') throw new Error();
+        const { phrase } = newInnerProgress;
+        answers.forEach((answer, index) => {
+          const result = evaluateAnswer(index, answer);
+          phrase.standard = update(phrase.standard, result, answer);
+        });
+        break;
+      }
 
-        const updateTime = (
-          time: ConjugationTime<ProgressMeasure> | undefined,
-          subType: 'eu' | 'ele' | 'nós' | 'eles',
-        ) => {
-          if (time === undefined) throw new Error();
-          time[subType] = update(time[subType], result, answer);
-        };
-
-        const updateImperative = (
-          imperative: ConjugationImperative<ProgressMeasure> | undefined,
-          subType: 'ele' | 'nós' | 'eles',
-        ) => {
-          if (imperative === undefined) throw new Error();
-          imperative[subType] = update(imperative[subType], result, answer);
-        };
-
-        if (typeof question === 'string') {
-          switch (question) {
-            case 'infinitivo':
-              newInnerProgress.conjugation.infinitivo = update(
-                newInnerProgress.conjugation.infinitivo,
-                result,
-                answer,
-              );
-              break;
-
-            case 'gerundio':
-              newInnerProgress.conjugation.gerundio = update(
-                newInnerProgress.conjugation.gerundio,
-                result,
-                answer,
-              );
-              break;
-          }
-        } else {
-          switch (question.type) {
-            case 'participio':
-              updateParticiple(
-                newInnerProgress.conjugation.participio,
-                question.subType,
-              );
-              break;
-
-            case 'indicativoPresente':
-            case 'indicativoPreteritoImperfeito':
-            case 'indicativoPreteritoPerfeito':
-            case 'indicativoPreteritoMaisQuePerfeito':
-            case 'futuroDePresente':
-            case 'futuroDePreterito':
-            case 'subjunctivoPresente':
-            case 'subjunctivoPreteritoImperfeito':
-            case 'subjunctivoFuturo':
-            case 'infinitivoPessoal':
-              updateTime(
-                newInnerProgress.conjugation[question.type],
-                question.subType,
-              );
-              break;
-
-            case 'imperativoAfirmativo':
-            case 'imperativoNegativo':
-              updateImperative(
-                newInnerProgress.conjugation[question.type],
-                question.subType,
-              );
-              break;
-          }
-        }
-      });
+      if (newInnerProgress.phrase.kind !== 'verbal') throw new Error();
+      if (questions.type !== 'verbQuestion') throw new Error();
+      updateConjugation(newInnerProgress.phrase.conjugation, questions);
       break;
 
     case 'preposition':

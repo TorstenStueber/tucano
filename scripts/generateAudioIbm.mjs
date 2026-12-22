@@ -2,19 +2,22 @@ import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { cleanIbmMp3Buffer, isUncleanedIbmMp3 } from './ibmAudioCleanup.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const WORDLIST = join(ROOT, 'src/main/wordlist/wordList.local.json');
+const WORDLIST = join(ROOT, 'src/main/wordlist/dictionary/wordList.json');
 const SETTINGS = join(
   process.env.TUCANO_SETTINGS_FILE ??
     (process.platform === 'darwin'
@@ -52,6 +55,7 @@ const args = process.argv.slice(2);
 const DRY_RUN = args.includes('--dry-run');
 const DELETE_MODELS = args.includes('--delete-models');
 const FORCE = args.includes('--force');
+const PRUNE = args.includes('--prune');
 const limitArg = args.find((arg) => arg.startsWith('--limit='));
 const LIMIT = limitArg === undefined ? undefined : Number(limitArg.slice(8));
 const wordIdArg = args.find((arg) => arg.startsWith('--word-id='));
@@ -65,6 +69,9 @@ if (WORD_ID !== undefined && (!Number.isInteger(WORD_ID) || WORD_ID < 1)) {
 }
 if (!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1) {
   throw new Error('IBM_TTS_CONCURRENCY must be a positive integer.');
+}
+if (PRUNE && (LIMIT !== undefined || WORD_ID !== undefined)) {
+  throw new Error('--prune cannot be combined with --limit or --word-id.');
 }
 
 const log = (...args) => console.log(new Date().toISOString(), ...args);
@@ -146,14 +153,15 @@ if (typeof baseUrl !== 'string' || !/^https:\/\//.test(baseUrl)) {
 const auth = `Basic ${Buffer.from(`apikey:${apiKey}`).toString('base64')}`;
 
 const wordList = JSON.parse(readFileSync(WORDLIST, 'utf8'));
+const wordsById = new Map(wordList.map((entry) => [entry.wordId, entry]));
 const targetSet = new Set();
-function walk(value) {
+function walkStrings(value, callback) {
   if (typeof value === 'string') {
-    targetSet.add(normalize(value));
+    callback(value);
   } else if (Array.isArray(value)) {
-    for (const item of value) walk(item);
+    for (const item of value) walkStrings(item, callback);
   } else if (value && typeof value === 'object') {
-    for (const item of Object.values(value)) walk(item);
+    for (const item of Object.values(value)) walkStrings(item, callback);
   }
 }
 for (const entry of wordList) {
@@ -163,7 +171,30 @@ for (const entry of wordList) {
     throw new Error(`Missing headword IPA for ${entry.wordId} ${entry.word}`);
   }
   targetSet.add(normalize(headIpa));
-  if (entry.formPronunciation) walk(entry.formPronunciation);
+  if (entry.formPronunciation) {
+    walkStrings(entry.formPronunciation, (value) => {
+      targetSet.add(normalize(value));
+    });
+  }
+  if (entry.variantPronunciation) {
+    for (const ipa of Object.values(entry.variantPronunciation)) {
+      targetSet.add(normalize(ipa));
+    }
+  }
+  if (entry.type === 'phrase' && entry.phrase?.kind === 'verbal') {
+    const verb = wordsById.get(entry.phrase.verbWordId);
+    if (verb === undefined || verb.type !== 'verb') {
+      throw new Error(
+        `Phrase ${entry.wordId} references missing verb ${entry.phrase.verbWordId}`,
+      );
+    }
+    const verbForms = { ...verb.conjugation };
+    delete verbForms.conjugationForm;
+    walkStrings(verbForms, (value) => {
+      const text = `${value}${entry.phrase.separator}${entry.phrase.suffix}`;
+      if (text !== entry.word) targetSet.add(normalize(text));
+    });
+  }
 }
 if (WORD_ID !== undefined && targetSet.size === 0) {
   throw new Error(`No word-list entry found with wordId ${WORD_ID}.`);
@@ -179,6 +210,7 @@ const items = targets.map((text, index) => {
     index,
     token: tokenForIndex(index),
     hash,
+    isIpa: text.startsWith('/') && text.endsWith('/'),
     filePath: join(audioDirectory, hash.slice(0, 2), `${hash}.mp3`),
   };
 });
@@ -194,6 +226,53 @@ const pending = items.filter((item) => {
 });
 const workItems = LIMIT === undefined ? pending : pending.slice(0, LIMIT);
 
+function listAudioFiles(directory) {
+  const files = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entryPath = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...listAudioFiles(entryPath));
+    } else if (entry.isFile() && entry.name.endsWith('.mp3')) {
+      files.push(entryPath);
+    }
+  }
+  return files;
+}
+
+function pruneUnreferenced(dryRun) {
+  const referencedHashes = new Set(items.map((item) => item.hash));
+  let removed = 0;
+  let bytes = 0;
+  for (const filePath of listAudioFiles(audioDirectory)) {
+    if (referencedHashes.has(basename(filePath, '.mp3'))) continue;
+
+    bytes += statSync(filePath).size;
+    if (!dryRun) unlinkSync(filePath);
+    removed += 1;
+  }
+
+  if (!dryRun) {
+    for (const entry of readdirSync(audioDirectory, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const directoryPath = join(audioDirectory, entry.name);
+      if (readdirSync(directoryPath).length === 0) {
+        rmdirSync(directoryPath);
+      }
+    }
+  }
+
+  log(
+    'Prune',
+    JSON.stringify({
+      dryRun,
+      removed,
+      bytes,
+      referenced: referencedHashes.size,
+    }),
+  );
+  return removed;
+}
+
 log(
   'Plan',
   JSON.stringify({
@@ -204,6 +283,7 @@ log(
     force: FORCE,
     wordId: WORD_ID,
     deleteModels: DELETE_MODELS,
+    prune: PRUNE,
     dataDirectory,
     voice: VOICE,
     concurrency: CONCURRENCY,
@@ -211,11 +291,13 @@ log(
 );
 
 if (DRY_RUN) {
+  if (PRUNE) pruneUnreferenced(true);
   process.exit(0);
 }
 
 if (workItems.length === 0) {
   log('Nothing to do.');
+  if (PRUNE) pruneUnreferenced(false);
   process.exit(0);
 }
 
@@ -315,8 +397,11 @@ async function createModel(modelName) {
 }
 
 async function addWords(modelId, items) {
-  for (let index = 0; index < items.length; index += ENTRY_CHUNK_SIZE) {
-    const chunk = items.slice(index, index + ENTRY_CHUNK_SIZE);
+  const ipaItems = items.filter((item) => item.isIpa);
+  if (ipaItems.length === 0) return;
+
+  for (let index = 0; index < ipaItems.length; index += ENTRY_CHUNK_SIZE) {
+    const chunk = ipaItems.slice(index, index + ENTRY_CHUNK_SIZE);
     await requestWithRetry(
       `add-words:${modelId}:${index}`,
       `${baseUrl}/v1/customizations/${encodeURIComponent(modelId)}/words`,
@@ -344,16 +429,18 @@ async function addWords(modelId, items) {
       },
     );
     log(
-      `[add-words:${modelId}] ${Math.min(index + chunk.length, items.length)}/${
-        items.length
-      }`,
+      `[add-words:${modelId}] ${Math.min(
+        index + chunk.length,
+        ipaItems.length,
+      )}/${ipaItems.length}`,
     );
   }
 }
 
 async function synthesizeItem(modelId, item) {
+  const text = item.isIpa ? item.token : item.text;
   const response = await requestWithRetry(
-    `synthesize:${item.token}`,
+    `synthesize:${text}`,
     `${baseUrl}/v1/synthesize?voice=${encodeURIComponent(
       VOICE,
     )}&customization_id=${encodeURIComponent(modelId)}`,
@@ -365,19 +452,19 @@ async function synthesizeItem(modelId, item) {
         Accept: 'audio/mp3',
         'X-Watson-Learning-Opt-Out': 'true',
       },
-      body: JSON.stringify({ text: item.token }),
+      body: JSON.stringify({ text }),
     },
   );
   const audio = Buffer.from(await response.arrayBuffer());
   if (audio.length === 0) {
-    throw new Error(`[synthesize:${item.token}] empty audio`);
+    throw new Error(`[synthesize:${text}] empty audio`);
   }
   let cleaned;
   try {
     cleaned = cleanIbmMp3Buffer(audio);
   } catch (error) {
     throw new Error(
-      `[clean:${item.token}] ${
+      `[clean:${text}] ${
         error instanceof Error ? error.message : String(error)
       }`,
     );
@@ -456,6 +543,7 @@ log(
     models: modelSummary,
   }),
 );
+const pruned = PRUNE ? pruneUnreferenced(false) : 0;
 const summaryPath = join(
   process.env.TUCANO_AUDIO_BATCH_DIR ?? '/tmp',
   `tucano-ibm-batch-${stamp}.json`,
@@ -463,7 +551,12 @@ const summaryPath = join(
 writeFileSync(
   summaryPath,
   `${JSON.stringify(
-    { targets: items.length, processed: progress.done, models: modelSummary },
+    {
+      targets: items.length,
+      processed: progress.done,
+      models: modelSummary,
+      pruned,
+    },
     null,
     2,
   )}\n`,
