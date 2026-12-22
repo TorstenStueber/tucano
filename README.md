@@ -25,9 +25,7 @@ src/main/wordlist/dictionary/wordMetadata.json
 src/main/wordlist/dictionary/exampleSentences.json
 ```
 
-They are the assets attached to the
-[`tucano-wordlist-2026-12`](https://github.com/TorstenStueber/portugueseDictionaryCreator/releases/tag/tucano-wordlist-2026-12)
-release of the dictionary creator project. No setup copy is required.
+These files are versioned with the app; no setup copy is required.
 
 Start the app:
 
@@ -165,10 +163,6 @@ Options:
 
 `scripts/ibmAudioCleanup.mjs` is the cleanup module used by the generator. It
 has no standalone command.
-
-The dictionary itself is maintained in the separate
-[portugueseDictionaryCreator](https://github.com/TorstenStueber/portugueseDictionaryCreator)
-repository.
 
 ## License
 
