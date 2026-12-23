@@ -57,6 +57,7 @@ export interface AnswerResult {
   newCurrentUnit: CurrentUnit;
   newCurrentAnswers: string[];
   givenAnswer: string;
+  canUndo: boolean;
 }
 
 export type Ranking = [number, number][];

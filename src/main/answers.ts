@@ -74,6 +74,7 @@ async function submitReviewAnswer(
     newCurrentUnit.phase = 'complete';
   }
 
+  removeUndoPoint();
   storeCurrentAnswers([]);
   storeCurrentUnit(newCurrentUnit);
 
@@ -81,6 +82,7 @@ async function submitReviewAnswer(
     newCurrentUnit: (await withReviewWord(newCurrentUnit)) ?? newCurrentUnit,
     newCurrentAnswers: [],
     givenAnswer: answer,
+    canUndo: false,
     ...answerIsCorrect,
   };
 }
@@ -126,6 +128,7 @@ export default async function submitAnswer(
       newCurrentUnit: currentUnit,
       newCurrentAnswers: currentAnswers,
       givenAnswer: answer,
+      canUndo: true,
       ...answerIsCorrect,
     };
   }
@@ -184,7 +187,6 @@ export default async function submitAnswer(
   if (newCurrentUnit.remainingWords.length === 0) {
     if (newCurrentUnit.wrongForms.length > 0) {
       newCurrentUnit.phase = 'review';
-      removeUndoPoint();
     } else {
       newCurrentUnit.phase = 'complete';
     }
@@ -198,6 +200,7 @@ export default async function submitAnswer(
     newCurrentUnit: (await withReviewWord(newCurrentUnit)) ?? newCurrentUnit,
     newCurrentAnswers: currentAnswers,
     givenAnswer: answer,
+    canUndo: true,
     ...answerIsCorrect,
   };
 }

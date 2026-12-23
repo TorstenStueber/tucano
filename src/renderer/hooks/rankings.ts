@@ -166,20 +166,33 @@ export function useRanking() {
       verticalLines,
       months,
       coordinates,
+      days: sortedRankingWithX.map(({ date, ranking, x }) => ({
+        date,
+        ranking,
+        x,
+      })),
       maxScore,
       maximumRank,
     };
   }, [dailyRanking]);
 
-  const { width, verticalLines, months, coordinates, maxScore, maximumRank } =
-    processedData ?? {
-      width: 0,
-      verticalLines: [],
-      months: [],
-      coordinates: [],
-      maxScore: 0,
-      maximumRank: 0,
-    };
+  const {
+    width,
+    verticalLines,
+    months,
+    coordinates,
+    days,
+    maxScore,
+    maximumRank,
+  } = processedData ?? {
+    width: 0,
+    verticalLines: [],
+    months: [],
+    coordinates: [],
+    days: [],
+    maxScore: 0,
+    maximumRank: 0,
+  };
 
   const horizontalLines: HorizontalLine[] = useMemo(() => {
     if (maxScore === 0) return [{ score: 0, y: height }];
@@ -206,6 +219,7 @@ export function useRanking() {
     verticalLines,
     months,
     coordinates,
+    days,
     maxScore,
     horizontalLines,
     height,

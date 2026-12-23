@@ -22,6 +22,7 @@ export default function WordQuestion() {
     correctPreviousAnswer,
     previousGivenAnswer,
     previousAnswerWasCorrect,
+    canUndo,
     cancelUnit,
     submitAnswer,
     undoAnswer,
@@ -506,7 +507,7 @@ export default function WordQuestion() {
                     </dd>
                   </div>
                 </dl>
-                {currentUnit.phase === 'learning' && (
+                {canUndo && currentUnit.phase !== 'complete' && (
                   <button
                     type="button"
                     className="mt-4 h-9 rounded-md border border-slate-400 bg-white px-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"

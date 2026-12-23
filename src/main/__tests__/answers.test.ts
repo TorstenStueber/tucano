@@ -130,10 +130,14 @@ describe('submitAnswer', () => {
     const firstAnswer = await submitAnswer('o');
     expect(firstAnswer.isCorrect).toBe(true);
     expect(firstAnswer.newCurrentUnit.phase).toBe('learning');
+    expect(firstAnswer.canUndo).toBe(true);
 
+    mockedStore.removeUndoPoint.mockClear();
     const secondAnswer = await submitAnswer('x');
     expect(secondAnswer.isCorrect).toBe(false);
     expect(secondAnswer.newCurrentUnit.phase).toBe('review');
+    expect(secondAnswer.canUndo).toBe(true);
+    expect(mockedStore.removeUndoPoint).not.toHaveBeenCalled();
     expect(secondAnswer.newCurrentUnit.wrongForms).toEqual([
       {
         wordId: 100,
@@ -155,6 +159,7 @@ describe('submitAnswer', () => {
 
     const reviewAnswer = await submitAnswer('a');
     expect(reviewAnswer.isCorrect).toBe(true);
+    expect(reviewAnswer.canUndo).toBe(false);
     expect(reviewAnswer.newCurrentUnit.phase).toBe('complete');
     expect(reviewAnswer.newCurrentUnit.wrongForms).toEqual([]);
     expect(reviewAnswer.newCurrentUnit.reviewWord).toBeUndefined();
@@ -162,6 +167,7 @@ describe('submitAnswer', () => {
     expect(mockedStore.storeProgress).not.toHaveBeenCalled();
     expect(mockedStore.storeDailyRanking).not.toHaveBeenCalled();
     expect(mockedStore.storeUndoPoint).not.toHaveBeenCalled();
+    expect(mockedStore.removeUndoPoint).toHaveBeenCalledTimes(1);
   });
 
   it('rotates wrong review forms and removes them after a correct answer', async () => {
@@ -180,6 +186,7 @@ describe('submitAnswer', () => {
     ]);
 
     const wrongReview = await submitAnswer('wrong');
+    expect(wrongReview.canUndo).toBe(false);
     expect(
       wrongReview.newCurrentUnit.wrongForms.map((form) => form.wordId),
     ).toEqual([2, 1]);
@@ -187,6 +194,7 @@ describe('submitAnswer', () => {
     expect(wrongReview.newCurrentUnit.phase).toBe('review');
 
     const correctReview = await submitAnswer('e');
+    expect(correctReview.canUndo).toBe(false);
     expect(
       correctReview.newCurrentUnit.wrongForms.map((form) => form.wordId),
     ).toEqual([1]);
@@ -194,6 +202,7 @@ describe('submitAnswer', () => {
     expect(correctReview.newCurrentUnit.phase).toBe('review');
 
     const finalReview = await submitAnswer('a');
+    expect(finalReview.canUndo).toBe(false);
     expect(finalReview.newCurrentUnit.wrongForms).toEqual([]);
     expect(finalReview.newCurrentUnit.phase).toBe('complete');
     expect(mockedStore.storeProgress).not.toHaveBeenCalled();

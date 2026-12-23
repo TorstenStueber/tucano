@@ -17,6 +17,7 @@ const useUnit = () => {
   const [previousGivenAnswer, setPreviousGivenAnswer] = useState<
     string | undefined
   >();
+  const [canUndo, setCanUndo] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -32,6 +33,7 @@ const useUnit = () => {
       const unit = await makeIpcCall('startUnit', noOfWords);
       setCurrentUnit(unit);
       setPreviousAnswerWasCorrect(undefined);
+      setCanUndo(false);
     })().catch(console.error);
   }, []);
 
@@ -40,6 +42,7 @@ const useUnit = () => {
       await makeIpcCall('cancelUnit');
       setCurrentUnit(undefined);
       setPreviousAnswerWasCorrect(undefined);
+      setCanUndo(false);
     })().catch(console.error);
   }, []);
 
@@ -47,6 +50,7 @@ const useUnit = () => {
     (async () => {
       await makeIpcCall('resetAllStorage');
       setCurrentUnit(undefined);
+      setCanUndo(false);
     })().catch(console.error);
   }, []);
 
@@ -58,6 +62,7 @@ const useUnit = () => {
       newCurrentUnit,
       newCurrentAnswers,
       givenAnswer,
+      canUndo: answerCanUndo,
     } = result;
 
     setCurrentUnit(newCurrentUnit);
@@ -65,6 +70,7 @@ const useUnit = () => {
     setPreviousAnswerWasCorrect(isCorrect);
     setPreviousGivenAnswer(givenAnswer);
     setCorrectPreviousAnswer(correctAnswers);
+    setCanUndo(answerCanUndo);
 
     return result;
   }, []);
@@ -78,6 +84,7 @@ const useUnit = () => {
       setPreviousAnswerWasCorrect(undefined);
       setCorrectPreviousAnswer(undefined);
       setPreviousGivenAnswer(undefined);
+      setCanUndo(false);
     })().catch(console.error);
   }, []);
 
@@ -95,6 +102,7 @@ const useUnit = () => {
     correctPreviousAnswer,
     currentAnswers,
     previousGivenAnswer,
+    canUndo,
     startUnit,
     cancelUnit,
     submitAnswer,

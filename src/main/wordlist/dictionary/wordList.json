@@ -6163,7 +6163,7 @@
     },
     "english": [
       "people",
-      "we (a gente)"
+      "we (a ...)"
     ],
     "german": [
       "Leute",
@@ -11861,7 +11861,7 @@
     "english": [
       "tell",
       "count",
-      "rely on (contar com)"
+      "rely on (... com)"
     ],
     "german": [
       "erzählen",
@@ -15873,11 +15873,11 @@
     },
     "english": [
       "brother",
-      "siblings (irmãos)"
+      "siblings (plural only)"
     ],
     "german": [
       "Bruder",
-      "Geschwister (irmãos)"
+      "Geschwister (nur im Plural)"
     ],
     "pronunciation": {
       "ipa": "/iʁˈmɐ̃w̃/",
@@ -17702,11 +17702,11 @@
     },
     "english": [
       "front",
-      "ahead (à frente)"
+      "ahead (à ...)"
     ],
     "german": [
       "Vorderseite",
-      "vorn (à frente)"
+      "vorn (à ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈfɾẽ.t͡ʃi/",
@@ -17797,7 +17797,7 @@
     "type": "adverb",
     "english": [
       "beyond",
-      "besides (além de)"
+      "besides (... de)"
     ],
     "german": [
       "jenseits",
@@ -20483,11 +20483,11 @@
     },
     "english": [
       "make",
-      "become (tornar-se)"
+      "become (...-se)"
     ],
     "german": [
       "machen",
-      "werden (tornar-se)"
+      "werden (...-se)"
     ],
     "pronunciation": {
       "ipa": "/toʁˈna(ʁ)/",
@@ -23605,11 +23605,11 @@
     },
     "english": [
       "top",
-      "above (em cima de)"
+      "above (em ... de)"
     ],
     "german": [
       "Oberseite",
-      "über (em cima de)"
+      "über (em ... de)"
     ],
     "pronunciation": {
       "ipa": "/ˈsĩ.mɐ/",
@@ -27748,11 +27748,11 @@
     },
     "english": [
       "reason",
-      "right (ter razão)"
+      "right (ter ...)"
     ],
     "german": [
       "Grund",
-      "recht haben (ter razão)"
+      "recht haben (ter ...)"
     ],
     "pronunciation": {
       "ipa": "/ʁaˈzɐ̃w̃/",
@@ -29114,7 +29114,7 @@
     "word": "nem",
     "type": "conjunction",
     "english": [
-      "neither … nor (nem … nem)"
+      "neither … nor (paired construction)"
     ],
     "german": [
       "weder … noch"
@@ -31205,7 +31205,7 @@
     "word": "cerca",
     "type": "adverb",
     "english": [
-      "about (cerca de)"
+      "about (... de)"
     ],
     "german": [
       "ungefähr"
@@ -31497,7 +31497,7 @@
       }
     },
     "english": [
-      "be worried (preocupar-se)",
+      "be worried (...-se)",
       "worry someone"
     ],
     "german": [
@@ -32392,10 +32392,10 @@
     "word": "apesar",
     "type": "adverb",
     "english": [
-      "despite (apesar de)"
+      "despite (... de)"
     ],
     "german": [
-      "trotz (apesar de)"
+      "trotz (... de)"
     ],
     "pronunciation": {
       "ipa": "/a.peˈza(ʁ)/",
@@ -32483,12 +32483,12 @@
     "english": [
       "coffee",
       "café",
-      "breakfast (café da manhã)"
+      "breakfast (... da manhã)"
     ],
     "german": [
       "Kaffee",
       "Café",
-      "Frühstück (café da manhã)"
+      "Frühstück (... da manhã)"
     ],
     "pronunciation": {
       "ipa": "/kaˈfɛ/",
@@ -34010,12 +34010,12 @@
     "english": [
       "form",
       "train",
-      "graduate (formar-se)"
+      "graduate (...-se)"
     ],
     "german": [
       "bilden",
       "ausbilden",
-      "einen Abschluss machen (formar-se)"
+      "einen Abschluss machen (...-se)"
     ],
     "pronunciation": {
       "ipa": "/foʁˈma(ʁ)/",
@@ -40374,7 +40374,7 @@
     "femalePlural": "demais",
     "english": [
       "too many",
-      "the others (os demais)"
+      "the others (os ...)"
     ],
     "german": [
       "zu viele",
@@ -46907,12 +46907,12 @@
     "word": "trás",
     "type": "adverb",
     "english": [
-      "behind (por trás)",
-      "back (para trás)"
+      "behind (por ...)",
+      "back (para ...)"
     ],
     "german": [
-      "hinter (por trás)",
-      "zurück (para trás)"
+      "hinter (por ...)",
+      "zurück (para ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈtɾa(j)s/",
@@ -58317,7 +58317,7 @@
       }
     },
     "english": [
-      "recover (recuperar-se)",
+      "recover (...-se)",
       "get back"
     ],
     "german": [
@@ -64870,12 +64870,12 @@
     "english": [
       "sudden impulse",
       "improvised rhyming song",
-      "suddenly (de repente)"
+      "suddenly (de ...)"
     ],
     "german": [
       "plötzlicher Impuls",
       "improvisierter Reimgesang",
-      "plötzlich (de repente)"
+      "plötzlich (de ...)"
     ],
     "pronunciation": {
       "ipa": "/ʁeˈpẽ.t͡ʃi/",
@@ -64992,11 +64992,11 @@
       "femalePlural": "seguidas"
     },
     "english": [
-      "next (em seguida)",
+      "next (em ...)",
       "sequence"
     ],
     "german": [
-      "danach (em seguida)",
+      "danach (em ...)",
       "Abfolge"
     ],
     "generatedPronunciation": {
@@ -66557,7 +66557,7 @@
     "word": "entanto",
     "type": "adverb",
     "english": [
-      "however (no entanto)"
+      "however (no ...)"
     ],
     "german": [
       "jedoch"
@@ -74714,7 +74714,7 @@
     "english": [
       "forgive",
       "excuse",
-      "apologize (desculpar-se)"
+      "apologize (...-se)"
     ],
     "german": [
       "verzeihen",
@@ -76282,11 +76282,11 @@
     },
     "english": [
       "finger",
-      "toe (dedo do pé)"
+      "toe (... do pé)"
     ],
     "german": [
       "Finger",
-      "Zeh (dedo do pé)"
+      "Zeh (... do pé)"
     ],
     "pronunciation": {
       "ipa": "/ˈde.du/",
@@ -86097,7 +86097,7 @@
     },
     "english": [
       "burn (something)",
-      "get burned (queimar-se)"
+      "get burned (...-se)"
     ],
     "german": [
       "verbrennen",
@@ -89847,7 +89847,7 @@
     },
     "english": [
       "concentrate",
-      "focus (concentrar-se)"
+      "focus (...-se)"
     ],
     "german": [
       "konzentrieren",
@@ -91194,11 +91194,11 @@
     "type": "adverb",
     "english": [
       "now (formal)",
-      "for now (por ora)"
+      "for now (por ...)"
     ],
     "german": [
       "jetzt (gehoben)",
-      "vorerst (por ora)"
+      "vorerst (por ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈɔ.ɾɐ/",
@@ -93466,11 +93466,11 @@
     },
     "english": [
       "lend",
-      "borrow (pegar emprestado)"
+      "borrow (pegar ...)"
     ],
     "german": [
       "verleihen",
-      "sich etwas ausleihen (pegar emprestado)"
+      "sich etwas ausleihen (pegar ...)"
     ],
     "pronunciation": {
       "ipa": "/ẽ.pɾesˈta(ʁ)/",
@@ -94446,7 +94446,7 @@
     },
     "english": [
       "dedicate",
-      "devote oneself (dedicar-se)"
+      "devote oneself (...-se)"
     ],
     "german": [
       "widmen",
@@ -95252,8 +95252,8 @@
       "malePlural": "redores"
     },
     "english": [
-      "around (ao redor de)",
-      "surroundings (arredores)"
+      "around (ao ... de)",
+      "surroundings"
     ],
     "german": [
       "um … herum",
@@ -95761,7 +95761,7 @@
       }
     },
     "english": [
-      "refer to (referir-se a)"
+      "refer to (...-se a)"
     ],
     "german": [
       "sich beziehen auf"
@@ -97874,7 +97874,7 @@
     },
     "english": [
       "highlight",
-      "stand out (destacar-se)"
+      "stand out (...-se)"
     ],
     "german": [
       "hervorheben",
@@ -102432,7 +102432,7 @@
       }
     },
     "english": [
-      "move away (afastar-se)",
+      "move away (...-se)",
       "remove",
       "keep at a distance"
     ],
@@ -103477,7 +103477,7 @@
     },
     "english": [
       "dismiss (from a job)",
-      "resign (demitir-se)"
+      "resign (...-se)"
     ],
     "german": [
       "entlassen",
@@ -105452,10 +105452,10 @@
       "malePlural": "inveses"
     },
     "english": [
-      "instead of (ao invés de)"
+      "instead of (ao ... de)"
     ],
     "german": [
-      "anstatt (ao invés de)"
+      "anstatt (ao ... de)"
     ],
     "pronunciation": {
       "ipa": "/ĩˈvɛ(j)s/",
@@ -109169,7 +109169,7 @@
       "femalePlural": "vivas"
     },
     "english": [
-      "living person (usually os vivos)"
+      "living person (usually plural)"
     ],
     "german": [
       "Lebender"
@@ -110060,7 +110060,7 @@
     "english": [
       "confuse someone",
       "mix up",
-      "get confused (confundir-se)"
+      "get confused (...-se)"
     ],
     "german": [
       "verwirren",
@@ -119756,7 +119756,7 @@
     },
     "english": [
       "tire someone",
-      "get tired (cansar-se)"
+      "get tired (...-se)"
     ],
     "german": [
       "ermüden",
@@ -122826,11 +122826,11 @@
     },
     "english": [
       "thanks",
-      "thanks to (graças a)"
+      "thanks to (... a)"
     ],
     "german": [
       "Dank",
-      "dank (graças a)"
+      "dank (... a)"
     ],
     "pronunciation": {
       "ipa": "/ˈɡɾa.sɐs/",
@@ -130598,7 +130598,7 @@
     },
     "english": [
       "hundred",
-      "hundreds (centenas)"
+      "hundreds (plural)"
     ],
     "german": [
       "Hundert",
@@ -131554,7 +131554,7 @@
       }
     },
     "english": [
-      "have at one's disposal (dispor de)",
+      "have at one's disposal (... de)",
       "arrange"
     ],
     "german": [
@@ -135778,7 +135778,7 @@
     "type": "adverb",
     "english": [
       "at least",
-      "not even (nem sequer)"
+      "not even (nem ...)"
     ],
     "german": [
       "wenigstens",
@@ -135942,7 +135942,7 @@
     },
     "english": [
       "lower",
-      "bend down (abaixar-se)"
+      "bend down (...-se)"
     ],
     "german": [
       "senken",
@@ -140290,7 +140290,7 @@
     },
     "english": [
       "compromise",
-      "commit oneself (comprometer-se)"
+      "commit oneself (...-se)"
     ],
     "german": [
       "gefährden",
@@ -146923,7 +146923,7 @@
     },
     "english": [
       "benefit someone",
-      "benefit from (beneficiar-se)"
+      "benefit from (...-se)"
     ],
     "german": [
       "jemandem nützen",
@@ -150385,10 +150385,10 @@
       "femalePlural": "favelas"
     },
     "english": [
-      "informal urban settlement (favela)"
+      "informal urban settlement"
     ],
     "german": [
-      "informelle städtische Siedlung (Favela)"
+      "informelle städtische Siedlung"
     ],
     "pronunciation": {
       "ipa": "/faˈvɛ.lɐ/",
@@ -151326,7 +151326,7 @@
     "femalePlural": "doidas",
     "english": [
       "crazy",
-      "crazy about (doido por)"
+      "crazy about (... por)"
     ],
     "german": [
       "verrückt",
@@ -161678,7 +161678,7 @@
     },
     "english": [
       "fire",
-      "say goodbye (despedir-se)",
+      "say goodbye (...-se)",
       "see someone off"
     ],
     "german": [
@@ -165874,7 +165874,7 @@
       }
     },
     "english": [
-      "retire (aposentar-se)",
+      "retire (...-se)",
       "retire someone"
     ],
     "german": [
@@ -166169,7 +166169,7 @@
     "word": "acerca",
     "type": "adverb",
     "english": [
-      "about (acerca de)"
+      "about (... de)"
     ],
     "german": [
       "hinsichtlich"
@@ -166304,7 +166304,7 @@
     "english": [
       "imply",
       "entail",
-      "pick on (implicar com)"
+      "pick on (... com)"
     ],
     "german": [
       "implizieren",
@@ -167217,7 +167217,7 @@
       }
     },
     "english": [
-      "behave (comportar-se)",
+      "behave (...-se)",
       "accommodate",
       "hold"
     ],
@@ -169093,12 +169093,12 @@
       "femalePlural": "executivas"
     },
     "english": [
-      "business executive (executivo / executiva)",
-      "executive branch (o Executivo)"
+      "business executive",
+      "executive branch (o ...)"
     ],
     "german": [
-      "Führungskraft (executivo / executiva)",
-      "Exekutive (o Executivo)"
+      "Führungskraft",
+      "Exekutive (o ...)"
     ],
     "pronunciation": {
       "ipa": "/e.ze.kuˈt͡ʃi.vu/",
@@ -173701,7 +173701,7 @@
     },
     "english": [
       "yield",
-      "surrender (render-se)"
+      "surrender (...-se)"
     ],
     "german": [
       "einbringen",
@@ -179385,7 +179385,7 @@
       "malePlural": "juros"
     },
     "english": [
-      "interest (usually juros)"
+      "interest (usually plural)"
     ],
     "german": [
       "Zins"
@@ -181583,7 +181583,7 @@
     },
     "english": [
       "complicate",
-      "become complicated (complicar-se)"
+      "become complicated (...-se)"
     ],
     "german": [
       "erschweren",
@@ -185472,7 +185472,7 @@
       }
     },
     "english": [
-      "fall in love (apaixonar-se)",
+      "fall in love (...-se)",
       "captivate"
     ],
     "german": [
@@ -185669,7 +185669,7 @@
     "type": "adverb",
     "english": [
       "outward",
-      "throughout (Brasil afora)"
+      "throughout (Brasil ...)"
     ],
     "german": [
       "hinaus",
@@ -186658,7 +186658,7 @@
     },
     "english": [
       "calm someone",
-      "calm down (acalmar-se)"
+      "calm down (...-se)"
     ],
     "german": [
       "beruhigen",
@@ -189321,7 +189321,7 @@
     },
     "english": [
       "poster",
-      "showing (em cartaz)"
+      "showing (em ...)"
     ],
     "german": [
       "Plakat",
@@ -191299,7 +191299,7 @@
     "femalePlural": "carentes",
     "english": [
       "needy",
-      "lacking (carente de)"
+      "lacking (... de)"
     ],
     "german": [
       "bedürftig",
@@ -193326,7 +193326,7 @@
       }
     },
     "english": [
-      "drown (afogar-se)",
+      "drown (...-se)",
       "drown someone"
     ],
     "german": [
@@ -196017,7 +196017,7 @@
     "english": [
       "reproduce",
       "play back",
-      "breed (reproduzir-se)"
+      "breed (...-se)"
     ],
     "german": [
       "reproduzieren",
@@ -219717,7 +219717,7 @@
       }
     },
     "english": [
-      "complain (queixar-se)"
+      "complain (...-se)"
     ],
     "german": [
       "sich beschweren"
@@ -222096,7 +222096,7 @@
     },
     "english": [
       "breast",
-      "midst (no seio de)"
+      "midst (no ... de)"
     ],
     "german": [
       "Brust",
@@ -222234,7 +222234,7 @@
       }
     },
     "english": [
-      "make an effort (esforçar-se)"
+      "make an effort (...-se)"
     ],
     "german": [
       "sich bemühen"
@@ -222674,7 +222674,7 @@
       }
     },
     "english": [
-      "come across (deparar-se com)"
+      "come across (...-se com)"
     ],
     "german": [
       "auf etwas stoßen"
@@ -225284,7 +225284,7 @@
       }
     },
     "english": [
-      "oppose (opor-se a)",
+      "oppose (...-se a)",
       "contrast"
     ],
     "german": [
@@ -226518,7 +226518,7 @@
     "english": [
       "pile",
       "hill",
-      "a lot of (um monte de)"
+      "a lot of (um ... de)"
     ],
     "german": [
       "Haufen",
@@ -227650,11 +227650,11 @@
     "femalePlural": "cês",
     "english": [
       "you (singular, informal)",
-      "you (plural, informal, cês)"
+      "you (plural, informal)"
     ],
     "german": [
       "du (umgangssprachlich)",
-      "ihr (umgangssprachlich, cês)"
+      "ihr (umgangssprachlich)"
     ],
     "pronunciation": {
       "ipa": "/ˈse/",
@@ -235502,7 +235502,7 @@
     },
     "english": [
       "vigor",
-      "in force (em vigor)"
+      "in force (em ...)"
     ],
     "german": [
       "Kraft",
@@ -237717,12 +237717,12 @@
       "femalePlural": "boas"
     },
     "english": [
-      "good idea (uma boa)",
-      "what’s happening? (qual é a boa?)"
+      "good idea (uma ...)",
+      "what’s happening? (qual é a ...?)"
     ],
     "german": [
-      "gute Idee (uma boa)",
-      "was gibt’s Neues? (qual é a boa?)"
+      "gute Idee (uma ...)",
+      "was gibt’s Neues? (qual é a ...?)"
     ],
     "pronunciation": {
       "ipa": "/ˈbo(w).ɐ/",
@@ -238206,7 +238206,7 @@
     },
     "english": [
       "separate",
-      "distance oneself (distanciar-se)"
+      "distance oneself (...-se)"
     ],
     "german": [
       "trennen",
@@ -238630,14 +238630,14 @@
       "femaleSingular": "real"
     },
     "english": [
-      "reality (o real)",
-      "the truth (a real, informal)",
-      "actually (na real, informal)"
+      "reality (o ...)",
+      "the truth (a ..., informal)",
+      "actually (na ..., informal)"
     ],
     "german": [
-      "die Wirklichkeit (o real)",
-      "die Wahrheit (a real, umgangssprachlich)",
-      "eigentlich (na real, umgangssprachlich)"
+      "die Wirklichkeit (o ...)",
+      "die Wahrheit (a ..., umgangssprachlich)",
+      "eigentlich (na ..., umgangssprachlich)"
     ],
     "pronunciation": {
       "ipa": "/ʁeˈaw/",
@@ -239902,7 +239902,7 @@
     },
     "english": [
       "agree to (informal)",
-      "come across (topar com)"
+      "come across (... com)"
     ],
     "german": [
       "einverstanden sein",
@@ -248176,7 +248176,7 @@
     },
     "english": [
       "summary",
-      "in short (em suma)"
+      "in short (em ...)"
     ],
     "german": [
       "Zusammenfassung",
@@ -251484,7 +251484,7 @@
     "english": [
       "frame",
       "classify",
-      "fall under (enquadrar-se)"
+      "fall under (...-se)"
     ],
     "german": [
       "einrahmen",
@@ -253027,7 +253027,7 @@
     },
     "english": [
       "host",
-      "stay (hospedar-se)"
+      "stay (...-se)"
     ],
     "german": [
       "beherbergen",
@@ -255233,7 +255233,7 @@
     },
     "english": [
       "abuse",
-      "overdo (abusar de)"
+      "overdo (... de)"
     ],
     "german": [
       "missbrauchen",
@@ -260726,7 +260726,7 @@
     },
     "english": [
       "trail",
-      "soundtrack (trilha sonora)"
+      "soundtrack (... sonora)"
     ],
     "german": [
       "Pfad",
@@ -261550,7 +261550,7 @@
       }
     },
     "english": [
-      "form an alliance (aliar-se)",
+      "form an alliance (...-se)",
       "combine"
     ],
     "german": [
@@ -261904,7 +261904,7 @@
     },
     "english": [
       "speed up",
-      "hurry (apressar-se)"
+      "hurry (...-se)"
     ],
     "german": [
       "beschleunigen",
@@ -263258,7 +263258,7 @@
       }
     },
     "english": [
-      "specialize (especializar-se)"
+      "specialize (...-se)"
     ],
     "german": [
       "sich spezialisieren"
@@ -264839,7 +264839,7 @@
     "type": "adverb",
     "english": [
       "independently",
-      "regardless of (independentemente de)"
+      "regardless of (... de)"
     ],
     "german": [
       "selbstständig",
@@ -269962,7 +269962,7 @@
     },
     "english": [
       "lay (bricks)",
-      "settle (assentar-se)"
+      "settle (...-se)"
     ],
     "german": [
       "verlegen",
@@ -271847,7 +271847,7 @@
     },
     "english": [
       "avenge",
-      "take revenge (vingar-se)",
+      "take revenge (...-se)",
       "thrive"
     ],
     "german": [
@@ -275933,7 +275933,7 @@
     },
     "english": [
       "washing",
-      "money laundering (lavagem de dinheiro)"
+      "money laundering (... de dinheiro)"
     ],
     "german": [
       "Waschen",
@@ -283312,7 +283312,7 @@
       }
     },
     "english": [
-      "excel (primar por)"
+      "excel (... por)"
     ],
     "german": [
       "sich auszeichnen durch"
@@ -283523,7 +283523,7 @@
     },
     "english": [
       "accommodate",
-      "settle in (acomodar-se)"
+      "settle in (...-se)"
     ],
     "german": [
       "unterbringen",
@@ -284050,7 +284050,7 @@
     },
     "english": [
       "spin (yarn)",
-      "trust (fiar-se em)"
+      "trust (...-se em)"
     ],
     "german": [
       "spinnen",
@@ -284699,7 +284699,7 @@
     },
     "english": [
       "cause",
-      "originate (originar-se)"
+      "originate (...-se)"
     ],
     "german": [
       "verursachen",
@@ -289126,8 +289126,8 @@
     },
     "english": [
       "nominate",
-      "apply (candidatar-se)",
-      "run for office (candidatar-se)"
+      "apply (...-se)",
+      "run for office (...-se)"
     ],
     "german": [
       "nominieren",
@@ -289933,7 +289933,7 @@
       }
     },
     "english": [
-      "regret (arrepender-se)"
+      "regret (...-se)"
     ],
     "german": [
       "bereuen"
@@ -291965,7 +291965,7 @@
     "femalePlural": "metidas",
     "english": [
       "stuck-up",
-      "involved (metido em)"
+      "involved (... em)"
     ],
     "german": [
       "eingebildet",
@@ -300684,7 +300684,7 @@
       }
     },
     "english": [
-      "dare (atrever-se)"
+      "dare (...-se)"
     ],
     "german": [
       "sich trauen"
@@ -301389,7 +301389,7 @@
     },
     "english": [
       "blow",
-      "rain shower (pancada de chuva)"
+      "rain shower (... de chuva)"
     ],
     "german": [
       "Schlag",
@@ -302822,7 +302822,7 @@
       "femalePlural": "tonas"
     },
     "english": [
-      "surface (à tona)"
+      "surface (à ...)"
     ],
     "german": [
       "Oberfläche (an die Oberfläche)"
@@ -302854,7 +302854,7 @@
     },
     "english": [
       "collection",
-      "fundraising (captação de recursos)"
+      "fundraising (... de recursos)"
     ],
     "german": [
       "Erfassung",
@@ -306544,7 +306544,7 @@
       }
     },
     "english": [
-      "appropriate (apropriar-se de)",
+      "appropriate (...-se de)",
       "adapt"
     ],
     "german": [
@@ -308596,7 +308596,7 @@
     },
     "english": [
       "frame",
-      "behind the scenes (nos bastidores)"
+      "behind the scenes (nos ...)"
     ],
     "german": [
       "Rahmen",
@@ -310418,7 +310418,7 @@
       }
     },
     "english": [
-      "accept (conformar-se com)",
+      "accept (...-se com)",
       "shape"
     ],
     "german": [
@@ -318095,7 +318095,7 @@
     "malePlural": "horários",
     "femalePlural": "horárias",
     "english": [
-      "clockwise (sentido horário)",
+      "clockwise (sentido ...)",
       "relating to time",
       "hourly"
     ],
@@ -319448,7 +319448,7 @@
     },
     "english": [
       "pawn",
-      "make an effort (empenhar-se)"
+      "make an effort (...-se)"
     ],
     "german": [
       "verpfänden",
@@ -321256,7 +321256,7 @@
     },
     "english": [
       "bull",
-      "Taurus (Touro)"
+      "Taurus (zodiac sign)"
     ],
     "german": [
       "Stier",
@@ -328232,7 +328232,7 @@
     },
     "english": [
       "aggravate",
-      "worsen (agravar-se)"
+      "worsen (...-se)"
     ],
     "german": [
       "verschlimmern",
@@ -330611,7 +330611,7 @@
     },
     "english": [
       "damage",
-      "get angry (danar-se)"
+      "get angry (...-se)"
     ],
     "german": [
       "beschädigen",
@@ -338720,7 +338720,7 @@
     },
     "english": [
       "affiliate",
-      "join (filiar-se)"
+      "join (...-se)"
     ],
     "german": [
       "angliedern",
@@ -341817,7 +341817,7 @@
     },
     "english": [
       "involve",
-      "get involved (engajar-se)"
+      "get involved (...-se)"
     ],
     "german": [
       "einbinden",
@@ -343771,7 +343771,7 @@
     "malePlural": "seguidos",
     "femalePlural": "seguidas",
     "english": [
-      "followed by (seguido de)",
+      "followed by (... de)",
       "consecutive"
     ],
     "german": [
@@ -354190,7 +354190,7 @@
     },
     "english": [
       "mediation",
-      "through (por intermédio de)"
+      "through (por ... de)"
     ],
     "german": [
       "Vermittlung",
@@ -361315,7 +361315,7 @@
     },
     "english": [
       "embarrass",
-      "be ashamed (envergonhar-se)"
+      "be ashamed (...-se)"
     ],
     "german": [
       "beschämen",
@@ -367535,7 +367535,7 @@
     },
     "english": [
       "unroll",
-      "unfold (desenrolar-se)"
+      "unfold (...-se)"
     ],
     "german": [
       "ausrollen",
@@ -368580,7 +368580,7 @@
       }
     },
     "english": [
-      "meddle (intrometer-se)"
+      "meddle (...-se)"
     ],
     "german": [
       "sich einmischen"
@@ -369837,7 +369837,7 @@
     },
     "english": [
       "count",
-      "countess (condessa)"
+      "countess (feminine)"
     ],
     "german": [
       "Graf",
@@ -373889,7 +373889,7 @@
     "malePlural": "baseados",
     "femalePlural": "baseadas",
     "english": [
-      "based on (baseado em)"
+      "based on (... em)"
     ],
     "german": [
       "basierend auf"
@@ -378396,7 +378396,7 @@
       }
     },
     "english": [
-      "become attached to (apegar-se a)"
+      "become attached to (...-se a)"
     ],
     "german": [
       "an etwas hängen"
@@ -380341,7 +380341,7 @@
       }
     },
     "english": [
-      "stick to (ater-se a)"
+      "stick to (...-se a)"
     ],
     "german": [
       "sich halten an"
@@ -385837,7 +385837,7 @@
     },
     "english": [
       "bend",
-      "bow (curvar-se)"
+      "bow (...-se)"
     ],
     "german": [
       "biegen",
@@ -388063,7 +388063,7 @@
     },
     "english": [
       "carry",
-      "behave (portar-se)"
+      "behave (...-se)"
     ],
     "german": [
       "tragen",
@@ -391048,7 +391048,7 @@
       }
     },
     "english": [
-      "get out of trouble (safar-se)",
+      "get out of trouble (...-se)",
       "free someone"
     ],
     "german": [
@@ -391267,7 +391267,7 @@
       }
     },
     "english": [
-      "graduate (graduar-se)",
+      "graduate (...-se)",
       "calibrate"
     ],
     "german": [
@@ -398103,8 +398103,8 @@
       "femalePlural": "custas"
     },
     "english": [
-      "expense (à custa de)",
-      "court costs (custas)"
+      "expense (à ... de)",
+      "court costs (plural only)"
     ],
     "german": [
       "Kosten (auf Kosten von)",
@@ -402300,7 +402300,7 @@
     },
     "english": [
       "advance notice",
-      "in advance (com antecedência)"
+      "in advance (com ...)"
     ],
     "german": [
       "Vorlaufzeit",
@@ -404098,7 +404098,7 @@
       }
     },
     "english": [
-      "rebel (rebelar-se)"
+      "rebel (...-se)"
     ],
     "german": [
       "rebellieren"
@@ -409123,7 +409123,7 @@
     },
     "english": [
       "register",
-      "sign up (cadastrar-se)"
+      "sign up (...-se)"
     ],
     "german": [
       "registrieren",
@@ -409550,7 +409550,7 @@
       }
     },
     "english": [
-      "look after (zelar por)"
+      "look after (... por)"
     ],
     "german": [
       "Sorge tragen für"
@@ -410545,7 +410545,7 @@
     },
     "english": [
       "praise",
-      "boast (gabar-se)"
+      "boast (...-se)"
     ],
     "german": [
       "loben",
@@ -411894,7 +411894,7 @@
     },
     "english": [
       "bathe someone",
-      "bathe (banhar-se)"
+      "bathe (...-se)"
     ],
     "german": [
       "jemanden baden",
@@ -412561,7 +412561,7 @@
     },
     "english": [
       "garden bed",
-      "construction site (canteiro de obras)",
+      "construction site (... de obras)",
       "median strip"
     ],
     "german": [
@@ -413343,7 +413343,7 @@
     },
     "english": [
       "restore",
-      "pull oneself together (recompor-se)"
+      "pull oneself together (...-se)"
     ],
     "german": [
       "wiederherstellen",
@@ -415552,7 +415552,7 @@
     },
     "english": [
       "full text",
-      "in full (na íntegra)"
+      "in full (na ...)"
     ],
     "german": [
       "vollständiger Wortlaut",
@@ -417457,7 +417457,7 @@
       }
     },
     "english": [
-      "dress up (fantasiar-se)",
+      "dress up (...-se)",
       "imagine"
     ],
     "german": [
@@ -421360,7 +421360,7 @@
       }
     },
     "english": [
-      "deal with (versar sobre)"
+      "deal with (... sobre)"
     ],
     "german": [
       "handeln von"
@@ -422702,7 +422702,7 @@
     },
     "english": [
       "resentment",
-      "despite (a despeito de)"
+      "despite (a ... de)"
     ],
     "german": [
       "Groll",
@@ -426169,7 +426169,7 @@
       }
     },
     "english": [
-      "bear (costs, responsibility) (arcar com)"
+      "bear (costs, responsibility) (... com)"
     ],
     "german": [
       "tragen (Kosten, Verantwortung)"
@@ -427546,7 +427546,7 @@
     },
     "english": [
       "precipitate (cause)",
-      "act too hastily (precipitar-se)"
+      "act too hastily (...-se)"
     ],
     "german": [
       "auslösen",
@@ -435440,7 +435440,7 @@
     },
     "english": [
       "make addicted",
-      "become addicted (viciar-se)"
+      "become addicted (...-se)"
     ],
     "german": [
       "süchtig machen",
@@ -435860,7 +435860,7 @@
     "malePlural": "prestes",
     "femalePlural": "prestes",
     "english": [
-      "about to (prestes a)"
+      "about to (... a)"
     ],
     "german": [
       "kurz davor"
@@ -439222,7 +439222,7 @@
       "femalePlural": "aspas"
     },
     "english": [
-      "quotation mark (usually aspas)",
+      "quotation mark (usually plural)",
       "saltire"
     ],
     "german": [
@@ -440110,7 +440110,7 @@
     },
     "english": [
       "rifleman",
-      "marine (fuzileiro naval)"
+      "marine (... naval)"
     ],
     "german": [
       "Schütze",
@@ -440141,7 +440141,7 @@
     "femalePlural": "obstantes",
     "english": [
       "hindering",
-      "nevertheless (não obstante)"
+      "nevertheless (não ...)"
     ],
     "german": [
       "hinderlich",
@@ -442219,7 +442219,7 @@
       "malePlural": "fusos"
     },
     "english": [
-      "time zone (fuso horário)",
+      "time zone (... horário)",
       "spindle"
     ],
     "german": [
@@ -442846,8 +442846,8 @@
       }
     },
     "english": [
-      "pay attention (atentar para)",
-      "make an attempt on (atentar contra)"
+      "pay attention (... para)",
+      "make an attempt on (... contra)"
     ],
     "german": [
       "achten auf",
@@ -449481,7 +449481,7 @@
     },
     "english": [
       "glorify",
-      "boast (gloriar-se)"
+      "boast (...-se)"
     ],
     "german": [
       "verherrlichen",
@@ -451601,7 +451601,7 @@
     },
     "english": [
       "check (chess)",
-      "in jeopardy (em xeque)"
+      "in jeopardy (em ...)"
     ],
     "german": [
       "Schach",
@@ -451984,7 +451984,7 @@
     },
     "english": [
       "outrage",
-      "rebel (revoltar-se)"
+      "rebel (...-se)"
     ],
     "german": [
       "empören",
@@ -459185,7 +459185,7 @@
       }
     },
     "english": [
-      "die (finar-se, literary)"
+      "die (...-se, literary)"
     ],
     "german": [
       "sterben (literarisch)"
@@ -459459,7 +459459,7 @@
     },
     "english": [
       "feel the effects of",
-      "take offense (ressentir-se)"
+      "take offense (...-se)"
     ],
     "german": [
       "die Folgen spüren",
@@ -464512,7 +464512,7 @@
     "malePlural": "passíveis",
     "femalePlural": "passíveis",
     "english": [
-      "susceptible to (passível de)"
+      "susceptible to (... de)"
     ],
     "german": [
       "anfällig für"
@@ -641687,7 +641687,7 @@
     },
     "english": [
       "burning",
-      "clearance sale (queima de estoque)"
+      "clearance sale (... de estoque)"
     ],
     "german": [
       "Verbrennung",
@@ -647154,7 +647154,7 @@
     },
     "english": [
       "daily work",
-      "quick read (uma lida)"
+      "quick read (uma ...)"
     ],
     "german": [
       "Alltagsarbeit",
@@ -687588,7 +687588,7 @@
       "femalePlural": "seguridades"
     },
     "english": [
-      "social security (seguridade social)",
+      "social security (... social)",
       "security"
     ],
     "german": [
@@ -706789,7 +706789,7 @@
       "femalePlural": "hastas"
     },
     "english": [
-      "auction (hasta pública)",
+      "auction (... pública)",
       "spear"
     ],
     "german": [
@@ -716677,10 +716677,10 @@
       "malePlural": "antemãos"
     },
     "english": [
-      "in advance (de antemão)"
+      "in advance (de ...)"
     ],
     "german": [
-      "im Voraus (de antemão)"
+      "im Voraus (de ...)"
     ],
     "pronunciation": {
       "ipa": "/ɐ̃.teˈmɐ̃w̃/",
@@ -721173,11 +721173,11 @@
     },
     "english": [
       "aversion",
-      "reluctantly (a contragosto)"
+      "reluctantly (a ...)"
     ],
     "german": [
       "Widerwille",
-      "widerwillig (a contragosto)"
+      "widerwillig (a ...)"
     ],
     "pronunciation": {
       "ipa": "/ˌkõ.tɾaˈɡos.tu/",
@@ -739587,11 +739587,11 @@
     },
     "english": [
       "willingness",
-      "pleasure (de bom grado)"
+      "pleasure (de bom ...)"
     ],
     "german": [
       "Bereitschaft",
-      "Vergnügen (de bom grado)"
+      "Vergnügen (de bom ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈɡɾa.du/",
@@ -771503,7 +771503,7 @@
     },
     "english": [
       "default (failure to appear)",
-      "against someone's will (à revelia de)"
+      "against someone's will (à ... de)"
     ],
     "german": [
       "Säumnis",
@@ -782535,7 +782535,7 @@
     },
     "english": [
       "accustom",
-      "get used to (afazer-se a)"
+      "get used to (...-se a)"
     ],
     "german": [
       "gewöhnen",
@@ -797681,11 +797681,11 @@
     "word": "cavalar",
     "type": "adjective",
     "english": [
-      "enormous (as in dose cavalar)",
+      "enormous (as in dose ...)",
       "equine"
     ],
     "german": [
-      "gewaltig (wie in dose cavalar)",
+      "gewaltig (wie in dose ...)",
       "Pferde betreffend"
     ],
     "generatedPronunciation": {
@@ -830148,7 +830148,7 @@
     },
     "english": [
       "improvisation",
-      "unexpectedly (de improviso)"
+      "unexpectedly (de ...)"
     ],
     "german": [
       "Improvisation",
@@ -830816,7 +830816,7 @@
     },
     "english": [
       "squeeze",
-      "wage restraint (arrocho salarial)"
+      "wage restraint (... salarial)"
     ],
     "german": [
       "Druck",
@@ -831458,11 +831458,11 @@
       "femalePlural": "paisanas"
     },
     "english": [
-      "in plain clothes (à paisana)",
+      "in plain clothes (à ...)",
       "female civilian"
     ],
     "german": [
-      "in Zivil (à paisana)",
+      "in Zivil (à ...)",
       "Zivilistin"
     ],
     "pronunciation": {
@@ -833748,12 +833748,12 @@
     "english": [
       "pierce",
       "go through",
-      "stay up all night (varar a noite)"
+      "stay up all night (... a noite)"
     ],
     "german": [
       "durchbohren",
       "durchqueren",
-      "die Nacht durchmachen (varar a noite)"
+      "die Nacht durchmachen (... a noite)"
     ],
     "pronunciation": {
       "ipa": "/vaˈɾa(ʁ)/",
@@ -844516,7 +844516,7 @@
     },
     "english": [
       "palace",
-      "town hall (paço municipal)"
+      "town hall (... municipal)"
     ],
     "german": [
       "Palast",
@@ -845453,7 +845453,7 @@
     },
     "english": [
       "salvo",
-      "round of applause (salva de palmas)",
+      "round of applause (... de palmas)",
       "serving tray"
     ],
     "german": [
@@ -857245,11 +857245,11 @@
     },
     "english": [
       "bulk goods",
-      "in bulk (a granel)"
+      "in bulk (a ...)"
     ],
     "german": [
       "Schüttgut",
-      "lose (a granel)"
+      "lose (a ...)"
     ],
     "pronunciation": {
       "ipa": "/ɡɾaˈnɛw/",
@@ -861950,7 +861950,7 @@
     },
     "english": [
       "repatriate",
-      "return home (repatriar-se)"
+      "return home (...-se)"
     ],
     "german": [
       "ins Heimatland zurückführen",
@@ -883774,10 +883774,10 @@
     "malePlural": "clorídricos",
     "femalePlural": "clorídricas",
     "english": [
-      "hydrochloric acid (ácido clorídrico)"
+      "hydrochloric acid (ácido ...)"
     ],
     "german": [
-      "Salzsäure (ácido clorídrico)"
+      "Salzsäure (ácido ...)"
     ],
     "pronunciation": {
       "ipa": "/kloˈɾi.dɾi.ku/",
@@ -890785,7 +890785,7 @@
     "english": [
       "served (food)",
       "served (customer)",
-      "well supplied (bem servido)"
+      "well supplied (bem ...)"
     ],
     "german": [
       "serviert",
@@ -893375,11 +893375,11 @@
     },
     "english": [
       "downstream section of a river",
-      "downstream (a jusante)"
+      "downstream (a ...)"
     ],
     "german": [
       "Unterlauf eines Flusses",
-      "flussabwärts (a jusante)"
+      "flussabwärts (a ...)"
     ],
     "pronunciation": {
       "ipa": "/ʒuˈzɐ̃.t͡ʃi/",
@@ -900183,11 +900183,11 @@
       "femalePlural": "violas"
     },
     "english": [
-      "Brazilian ten-string guitar (viola caipira)",
+      "Brazilian ten-string guitar (... caipira)",
       "viola (bowed instrument)"
     ],
     "german": [
-      "brasilianische zehnsaitige Gitarre (Viola caipira)",
+      "brasilianische zehnsaitige Gitarre (... caipira)",
       "Bratsche"
     ],
     "pronunciation": {
@@ -906050,7 +906050,7 @@
     },
     "english": [
       "shop assistant",
-      "traveling salesman (caixeiro-viajante)"
+      "traveling salesman (...-viajante)"
     ],
     "german": [
       "Verkäufer",
@@ -930083,7 +930083,7 @@
     },
     "english": [
       "mute (music)",
-      "in secret (na surdina)"
+      "in secret (na ...)"
     ],
     "german": [
       "Dämpfer",
@@ -933109,7 +933109,7 @@
     },
     "english": [
       "nursemaid",
-      "wet nurse (ama de leite)"
+      "wet nurse (... de leite)"
     ],
     "german": [
       "Kinderfrau",
@@ -945948,10 +945948,10 @@
     "malePlural": "lácticos",
     "femalePlural": "lácticas",
     "english": [
-      "lactic acid (ácido láctico)"
+      "lactic acid (ácido ...)"
     ],
     "german": [
-      "Milchsäure (ácido láctico)"
+      "Milchsäure (ácido ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈlak.t͡ʃi.ku/",
@@ -946007,7 +946007,7 @@
     "femalePlural": "tementes",
     "english": [
       "fearing",
-      "God-fearing (temente a Deus)"
+      "God-fearing (... a Deus)"
     ],
     "german": [
       "fürchtend",
@@ -948133,7 +948133,7 @@
       "malePlural": "esmos"
     },
     "english": [
-      "at random (a esmo)",
+      "at random (a ...)",
       "estimate"
     ],
     "german": [
@@ -964376,7 +964376,7 @@
       "femalePlural": "caladas"
     },
     "english": [
-      "stillness (calada da noite)"
+      "stillness (... da noite)"
     ],
     "german": [
       "Stille (der Nacht)"
@@ -964473,10 +964473,10 @@
     "malePlural": "esterlinos",
     "femalePlural": "esterlinas",
     "english": [
-      "pound sterling (libra esterlina)"
+      "pound sterling (libra ...)"
     ],
     "german": [
-      "Pfund Sterling (libra esterlina)"
+      "Pfund Sterling (libra ...)"
     ],
     "pronunciation": {
       "ipa": "/is.teʁˈlĩ.nu/",
@@ -977916,10 +977916,10 @@
     "malePlural": "úricos",
     "femalePlural": "úricas",
     "english": [
-      "uric acid (ácido úrico)"
+      "uric acid (ácido ...)"
     ],
     "german": [
-      "Harnsäure (ácido úrico)"
+      "Harnsäure (ácido ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈu.ɾi.ku/",
@@ -978713,10 +978713,10 @@
     "malePlural": "fólicos",
     "femalePlural": "fólicas",
     "english": [
-      "folic acid (ácido fólico)"
+      "folic acid (ácido ...)"
     ],
     "german": [
-      "Folsäure (ácido fólico)"
+      "Folsäure (ácido ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈfɔ.li.ku/",
@@ -985232,10 +985232,10 @@
     "malePlural": "nitrosos",
     "femalePlural": "nitrosas",
     "english": [
-      "nitrous oxide (óxido nitroso)"
+      "nitrous oxide (óxido ...)"
     ],
     "german": [
-      "Lachgas (óxido nitroso)"
+      "Lachgas (óxido ...)"
     ],
     "pronunciation": {
       "ipa": "/niˈtɾo.zu/",
@@ -1003557,11 +1003557,11 @@
       "femalePlural": "guisas"
     },
     "english": [
-      "by way of (à guisa de)",
+      "by way of (à ... de)",
       "manner"
     ],
     "german": [
-      "als (à guisa de)",
+      "als (à ... de)",
       "Art und Weise"
     ],
     "pronunciation": {
@@ -1026207,10 +1026207,10 @@
     "malePlural": "metílicos",
     "femalePlural": "metílicas",
     "english": [
-      "methyl alcohol (álcool metílico)"
+      "methyl alcohol (álcool ...)"
     ],
     "german": [
-      "Methylalkohol (álcool metílico)"
+      "Methylalkohol (álcool ...)"
     ],
     "pronunciation": {
       "ipa": "/meˈt͡ʃi.li.ku/",
@@ -1026983,7 +1026983,7 @@
       "malePlural": "ordenadores"
     },
     "english": [
-      "authorizing official (ordenador de despesas)",
+      "authorizing official (... de despesas)",
       "sorter"
     ],
     "german": [
@@ -1028145,7 +1028145,7 @@
       }
     },
     "english": [
-      "spread out (espraiar-se)"
+      "spread out (...-se)"
     ],
     "german": [
       "sich ausbreiten"
@@ -1031751,10 +1031751,10 @@
     "malePlural": "bissextos",
     "femalePlural": "bissextas",
     "english": [
-      "leap year (ano bissexto)"
+      "leap year (ano ...)"
     ],
     "german": [
-      "Schaltjahr (ano bissexto)"
+      "Schaltjahr (ano ...)"
     ],
     "pronunciation": {
       "ipa": "/biˈses.tu/",
@@ -1037130,11 +1037130,11 @@
       "femalePlural": "bailas"
     },
     "english": [
-      "discussion (in vir à baila)",
+      "discussion (in vir à ...)",
       "subject of discussion"
     ],
     "german": [
-      "Gespräch (in vir à baila)",
+      "Gespräch (in vir à ...)",
       "Gesprächsthema"
     ],
     "pronunciation": {
@@ -1038927,7 +1038927,7 @@
     },
     "english": [
       "cuff (blood pressure)",
-      "rotator cuff (manguito rotador)"
+      "rotator cuff (... rotador)"
     ],
     "german": [
       "Blutdruckmanschette",
@@ -1049815,12 +1049815,12 @@
     "english": [
       "swagger",
       "defiance",
-      "force (na marra)"
+      "force (na ...)"
     ],
     "german": [
       "Großspurigkeit",
       "Trotz",
-      "Gewalt (na marra)"
+      "Gewalt (na ...)"
     ],
     "pronunciation": {
       "ipa": "/ˈma.ʁɐ/",
@@ -1056144,11 +1056144,11 @@
       "malePlural": "roldões"
     },
     "english": [
-      "in a rush (de roldão)",
+      "in a rush (de ...)",
       "confusion"
     ],
     "german": [
-      "überstürzt (de roldão)",
+      "überstürzt (de ...)",
       "Durcheinander"
     ],
     "pronunciation": {
@@ -1080808,10 +1080808,10 @@
     "malePlural": "acetilsalicílicos",
     "femalePlural": "acetilsalicílicas",
     "english": [
-      "acetylsalicylic acid (ácido acetilsalicílico)"
+      "acetylsalicylic acid (ácido ...)"
     ],
     "german": [
-      "Acetylsalicylsäure (ácido acetilsalicílico)"
+      "Acetylsalicylsäure (ácido ...)"
     ],
     "pronunciation": {
       "ipa": "/a.seˌt͡ʃil.sa.liˈsi.li.ku/",
